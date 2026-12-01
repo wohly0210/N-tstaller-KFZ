@@ -1,5 +1,5 @@
 {
-  "scraped_at": "2026-11-30T03:15:49.327Z",
+  "scraped_at": "2026-12-01T10:33:17.369Z",
   "dealer_url": "https://www.willhaben.at/iad/haendler/noetstaller-autos-kfz-ersatzteile/auto?orgId=1004316",
   "vehicles": [
     {
@@ -15,14 +15,14 @@
       "localImage": "assets/vehicles/car-1.jpg"
     },
     {
-      "title": "VW Sharan 2.0 TDI BlueMotionTech Comfortline",
+      "title": "VW Sharan 2.0 TDI BlueMotionTech Comfortline (VERK...",
       "price": "€ 14.900",
       "year": "2016",
       "mileage": "125.273 km",
       "fuel": "Diesel",
       "transmission": "Schaltgetriebe",
       "power": "150 PS",
-      "link": "https://www.willhaben.at/iad/gebrauchtwagen/d/auto/vw-sharan-2-0-tdi-bluemotiontech-comfortline-1911716428/",
+      "link": "https://www.willhaben.at/iad/gebrauchtwagen/d/auto/vw-sharan-2-0-tdi-bluemotiontech-comfortline-verk-1911716428/",
       "image": "https://cache.willhaben.at/mmo/8/191/171/6428_-763619631_hoved.jpg",
       "localImage": "assets/vehicles/car-2.jpg"
     }
