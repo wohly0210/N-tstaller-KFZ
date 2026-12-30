@@ -244,6 +244,35 @@ def get_brands(delay, refresh):
     return sorted(brands, key=order)
 
 
+def crawl_model(brand_name, model, get, build_only):
+    mpage = get(model["path"])
+    if not mpage:
+        return None, 1
+    m_out = {"name": model["name"], "generations": []}
+    missing = 0
+    for gen in parse_generations(mpage):
+        gpage = get(gen["path"])
+        if not gpage:
+            missing += 1
+            continue
+        g_out = {"name": gen["name"], "years": gen["years"], "engines": []}
+        for eng in parse_engines(gpage):
+            epage = get(eng["path"])
+            stages = parse_stages(epage) if epage else []
+            if not epage:
+                missing += 1
+            e_out = {k: v for k, v in eng.items() if k != "path" and v not in (None, "")}
+            if stages:
+                e_out["stages"] = stages
+            g_out["engines"].append(e_out)
+        if g_out["engines"]:
+            m_out["generations"].append(g_out)
+    if not build_only:
+        log(f"  {brand_name} {model['name']}: fertig "
+            f"(Netz: {_stats['net']}, Cache: {_stats['cache']})")
+    return (m_out if m_out["generations"] else None), missing
+
+
 def crawl_brand(brand, delay, refresh, build_only):
     """Komplette Marke einlesen. build_only=True -> nur aus Cache (keine Requests)."""
     def get(path):
@@ -261,35 +290,70 @@ def crawl_brand(brand, delay, refresh, build_only):
     result = {"name": brand["name"], "slug": brand["slug"], "models": []}
     missing = 0
     for model in parse_models(page):
-        mpage = get(model["path"])
-        if not mpage:
-            missing += 1
-            continue
-        m_out = {"name": model["name"], "generations": []}
-        for gen in parse_generations(mpage):
-            gpage = get(gen["path"])
-            if not gpage:
-                missing += 1
-                continue
-            g_out = {"name": gen["name"], "years": gen["years"], "engines": []}
-            for eng in parse_engines(gpage):
-                epage = get(eng["path"])
-                stages = parse_stages(epage) if epage else []
-                if not epage:
-                    missing += 1
-                e_out = {k: v for k, v in eng.items() if k != "path" and v not in (None, "")}
-                if stages:
-                    e_out["stages"] = stages
-                g_out["engines"].append(e_out)
-            if g_out["engines"]:
-                m_out["generations"].append(g_out)
-        if m_out["generations"]:
+        m_out, m_missing = crawl_model(brand["name"], model, get, build_only)
+        missing += m_missing
+        if m_out:
             result["models"].append(m_out)
-        if not build_only:
-            log(f"  {brand['name']} {model['name']}: fertig "
-                f"(Netz: {_stats['net']}, Cache: {_stats['cache']})")
     result["complete"] = missing == 0
     return result
+
+
+def load_existing_brands():
+    """Bereits exportierte Marken aus data/chiptuning/brands/*.js einlesen."""
+    existing = {}
+    if not os.path.isdir(OUT_BRANDS_DIR):
+        return existing
+    for fn in sorted(os.listdir(OUT_BRANDS_DIR)):
+        if not fn.endswith(".js"):
+            continue
+        with open(os.path.join(OUT_BRANDS_DIR, fn), "r", encoding="utf-8") as f:
+            txt = f.read()
+        m = re.search(r"window\.CT_BRAND_LOADED&&window\.CT_BRAND_LOADED\((\{.*\})\);", txt, re.S)
+        if m:
+            data = json.loads(m.group(1))
+            existing[data["slug"]] = data
+    return existing
+
+
+def run_incremental(brands, delay, refresh, max_minutes):
+    """Prueft alle Marken auf neue Modelle und ergaenzt nur fehlende Modelle."""
+    existing = load_existing_brands()
+    results = dict(existing)
+    changed = False
+    deadline = time.time() + max_minutes * 60 if max_minutes else None
+
+    for i, b in enumerate(brands, 1):
+        if deadline and time.time() >= deadline:
+            log(f"Zeitlimit ({max_minutes} min) erreicht – speichere Zwischenstand.")
+            break
+        log(f"[{i}/{len(brands)}] Pruefe {b['name']} ...")
+        page = fetch(f"/pkw/{b['slug']}", delay, refresh)
+        if not page:
+            continue
+        cur_brand = results.get(b["slug"]) or {"name": b["name"], "slug": b["slug"], "models": []}
+        known = {m["name"].lower() for m in cur_brand.get("models", [])}
+        new_models = [m for m in parse_models(page) if m["name"].lower() not in known]
+        if not new_models:
+            continue
+        log(f"  {len(new_models)} neue(s) Modell(e) fuer {b['name']}: {', '.join(m['name'] for m in new_models)}")
+        for model in new_models:
+            if deadline and time.time() >= deadline:
+                log(f"Zeitlimit ({max_minutes} min) erreicht – speichere Zwischenstand.")
+                break
+            m_out, _ = crawl_model(b["name"], model, lambda p: fetch(p, delay, refresh), False)
+            if m_out:
+                cur_brand["models"].append(m_out)
+                changed = True
+        if cur_brand["models"]:
+            cur_brand["models"].sort(key=lambda m: m["name"].lower())
+            results[b["slug"]] = cur_brand
+            if changed:
+                export(list(results.values()))
+
+    if changed:
+        export(list(results.values()))
+    else:
+        log("Keine neuen Modelle gefunden – Datenbank ist aktuell.")
 
 
 # ---------------------------------------------------------------- Export
@@ -325,6 +389,8 @@ def main():
     ap.add_argument("--delay", type=float, default=10.0, help="Sekunden zwischen Requests (robots.txt: 10)")
     ap.add_argument("--refresh", action="store_true", help="Cache ignorieren und alles neu laden")
     ap.add_argument("--build-only", action="store_true", help="Keine Requests, nur Export aus Cache")
+    ap.add_argument("--incremental", action="store_true", help="Nur neue Marken/Modelle gegen data/chiptuning/ pruefen und ergaenzen")
+    ap.add_argument("--max-minutes", type=float, default=None, help="Maximale Laufzeit in Minuten (fuer CI/CD)")
     args = ap.parse_args()
 
     brands = get_brands(args.delay, args.refresh) if not args.build_only else None
@@ -338,6 +404,11 @@ def main():
         wanted = set(args.brands)
         brands = [b for b in brands if b["slug"] in wanted]
     log(f"{len(brands)} Marken: {', '.join(b['slug'] for b in brands)}")
+
+    if args.incremental:
+        run_incremental(brands, args.delay, args.refresh, args.max_minutes)
+        log(f"Fertig. Requests: {_stats['net']}, aus Cache: {_stats['cache']}")
+        return
 
     results = {}
     # bereits vorhandene (gecachte) Marken sofort exportieren, damit die Seite

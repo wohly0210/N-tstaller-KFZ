@@ -1,0 +1,43 @@
+name: Weekly GP-Tuning Chiptuning Sync
+
+on:
+  schedule:
+    # Läuft 1x wöchentlich sonntags um 02:00 UTC (03:00 MEZ / 04:00 MESZ)
+    - cron: '0 2 * * 0'
+  workflow_dispatch: # Manuell auslösbar über GitHub UI
+
+permissions:
+  contents: write
+
+jobs:
+  sync-chiptuning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 📦 Install dependencies
+        run: pip install requests
+
+      - name: 🔄 Check GP-Tuning for new models
+        run: python -u scripts/scrape_chiptuning.py --incremental --max-minutes 300
+
+      - name: 🚀 Commit & push changes
+        run: |
+          git config user.name "GP-Tuning Auto-Sync"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/chiptuning/
+          if git diff --staged --quiet; then
+            echo "ℹ️ Keine neuen Modelle auf gp-tuning.at gefunden"
+          else
+            git commit -m "⚡ Auto-Update: Chiptuning-Datenbank aktualisiert ($(date +%d.%m.%Y))"
+            git push
+            echo "✅ Neue Chiptuning-Daten gepusht – Vercel deployt automatisch"
+          fi
