@@ -358,19 +358,28 @@ async function scrapeWillhaben() {
       if (vehicles[i].image) {
         try {
           const imgPath = path.join(imgDir, `car-${i + 1}.jpg`);
-          // Use Playwright's request context to mimic the browser request (bypasses 403)
-          const response = await context.request.get(vehicles[i].image, {
+          const origUrl = vehicles[i].image;
+          // Upgrade Willhaben thumbnail URLs (_hoved, _thumb, etc.) to full resolution
+          const hiResUrl = origUrl.replace(/_(hoved|thumb|small|medium)(\.[a-z]+)$/i, '$2');
+          const reqOpts = {
             headers: {
               'Referer': DEALER_URL,
               'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
             }
-          });
-          
+          };
+
+          let response = await context.request.get(hiResUrl, reqOpts);
+          if (!response.ok() && hiResUrl !== origUrl) {
+            response = await context.request.get(origUrl, reqOpts);
+          } else if (response.ok()) {
+            vehicles[i].image = hiResUrl;
+          }
+
           if (response.ok()) {
             const buffer = await response.body();
             fs.writeFileSync(imgPath, buffer);
             vehicles[i].localImage = `assets/vehicles/car-${i + 1}.jpg`;
-            console.log(`   ✅ Downloaded: car-${i + 1}.jpg`);
+            console.log(`   ✅ Downloaded: car-${i + 1}.jpg (${Math.round(buffer.length / 1024)} KB)`);
           } else {
             console.log(`   ⚠️ Failed to download image for car ${i + 1}: HTTP ${response.status()}`);
           }
