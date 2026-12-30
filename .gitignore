@@ -1,3 +1,6 @@
 node_modules/
 data/debug-screenshot.png
 data/debug-page.html
+.cache/
+data/chiptuning-crawl.log
+__pycache__/

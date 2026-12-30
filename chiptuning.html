@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chiptuning – Leistungsdaten für Ihr Fahrzeug | NÖTSTALLER AUTOS &amp; KFZ-Teile</title>
+    <meta name="description" content="Chiptuning bei NÖTSTALLER in Kaltenberg: Wählen Sie Marke, Modell, Baujahr und Motor und sehen Sie sofort Mehrleistung und Drehmoment nach der Softwareoptimierung.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://notstaller.vercel.app/chiptuning.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://notstaller.vercel.app/chiptuning.html">
+    <meta property="og:title" content="Chiptuning | NÖTSTALLER AUTOS &amp; KFZ-Teile">
+    <meta property="og:description" content="Mehr Leistung, mehr Drehmoment: Leistungsdaten für Ihr Fahrzeug sofort prüfen.">
+    <meta property="og:image" content="https://notstaller.vercel.app/storiesdown.co_notstaller_reifen.felgen.webp">
+    <meta property="og:locale" content="de_AT">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { gold: '#D4AF37', 'gold-light': '#e8cc6e', 'gold-dark': '#b8962e' },
+                    fontFamily: { inter: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gold-line { width: 48px; height: 3px; background: #D4AF37; border-radius: 2px; }
+        .hero-bg { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%); position: relative; overflow: hidden; }
+        .hero-bg::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 75% 20%, rgba(212,175,55,0.12) 0%, transparent 55%),
+                        radial-gradient(circle at 15% 90%, rgba(212,175,55,0.06) 0%, transparent 50%);
+        }
+        .glass { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+        .tile { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+        .tile:hover { transform: translateY(-2px); border-color: #D4AF37; box-shadow: 0 10px 28px rgba(15,23,42,0.08); }
+        .tile:focus-visible { outline: 2px solid #D4AF37; outline-offset: 2px; }
+        .step-dot { transition: all .3s ease; }
+        .fade-in { animation: fadeIn .35s ease both; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .bar { height: 14px; border-radius: 999px; transition: width 1s cubic-bezier(.22,1,.36,1); width: 0; }
+        .scroll-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+        .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+        .skeleton { background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%); background-size: 400% 100%; animation: sk 1.4s ease infinite; }
+        @keyframes sk { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+        .nav-scrolled { background: rgba(15,23,42,0.92); backdrop-filter: blur(10px); box-shadow: 0 1px 12px rgba(0,0,0,0.15); }
+        @media (max-width: 767px) { .nav-link, .mobile-link { min-height: 44px; display: flex; align-items: center; } #mobile-btn { min-width: 44px; min-height: 44px; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <a href="index.html" class="flex-shrink-0" aria-label="Nötstaller – zur Startseite">
+                    <img src="storiesdown.co_notstaller_reifen.felgen.webp" alt="NÖTSTALLER AUTOS & KFZ-TEILE Logo" class="h-10 md:h-14 w-auto rounded-lg" width="56" height="56">
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html#leistungen" class="nav-link text-sm font-medium text-white hover:text-gold transition-colors tracking-wide uppercase">Leistungen</a>
+                    <a href="chiptuning.html" class="nav-link text-sm font-medium text-gold tracking-wide uppercase">Chiptuning</a>
+                    <a href="index.html#fahrzeugmarkt" class="nav-link text-sm font-medium text-white hover:text-gold transition-colors tracking-wide uppercase">Fahrzeugmarkt</a>
+                    <a href="index.html#kontakt" class="nav-link text-sm font-medium text-white hover:text-gold transition-colors tracking-wide uppercase">Kontakt</a>
+                </div>
+                <button id="mobile-btn" class="md:hidden p-2 rounded-lg hover:bg-white/10 transition" aria-label="Menü öffnen">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-slate-100">
+            <div class="px-4 py-4 space-y-3">
+                <a href="index.html#leistungen" class="block text-sm font-medium text-slate-600 hover:text-gold uppercase tracking-wide mobile-link">Leistungen</a>
+                <a href="chiptuning.html" class="block text-sm font-medium text-gold uppercase tracking-wide mobile-link">Chiptuning</a>
+                <a href="index.html#fahrzeugmarkt" class="block text-sm font-medium text-slate-600 hover:text-gold uppercase tracking-wide mobile-link">Fahrzeugmarkt</a>
+                <a href="index.html#kontakt" class="block text-sm font-medium text-slate-600 hover:text-gold uppercase tracking-wide mobile-link">Kontakt</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero-bg pt-28 md:pt-36 pb-28 md:pb-36">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-3xl">
+                <div class="gold-line mb-6"></div>
+                <p class="text-gold font-semibold uppercase tracking-[0.2em] text-xs mb-4">Softwareoptimierung</p>
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight tracking-tight mb-6">
+                    Chiptuning – <span class="text-gold">mehr Leistung</span> für Ihr Fahrzeug
+                </h1>
+                <p class="text-lg md:text-xl text-slate-300 max-w-2xl leading-relaxed font-light">
+                    Wählen Sie Marke, Modell, Baujahr und Motor – und sehen Sie sofort, wie viel PS und Drehmoment in Ihrem Fahrzeug stecken.
+                </p>
+            </div>
+            <div class="mt-10 grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl">
+                <div class="glass rounded-2xl p-4 sm:p-5">
+                    <p id="stat-brands" class="text-2xl sm:text-3xl font-extrabold text-white">–</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Marken</p>
+                </div>
+                <div class="glass rounded-2xl p-4 sm:p-5">
+                    <p id="stat-engines" class="text-2xl sm:text-3xl font-extrabold text-white">–</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Motorvarianten</p>
+                </div>
+                <div class="glass rounded-2xl p-4 sm:p-5">
+                    <p class="text-2xl sm:text-3xl font-extrabold text-gold">+30%</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">bis zu mehr Leistung*</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konfigurator -->
+    <main id="konfigurator" class="relative -mt-16 md:-mt-20 pb-20 md:pb-28 scroll-mt-24">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-100 overflow-hidden">
+
+                <!-- Stepper -->
+                <div class="border-b border-slate-100 px-4 sm:px-8 py-5">
+                    <ol id="stepper" class="flex items-center gap-2 sm:gap-4 overflow-x-auto scroll-thin"></ol>
+                </div>
+
+                <!-- Toolbar: Breadcrumb + Suche -->
+                <div class="px-4 sm:px-8 pt-6 flex flex-col md:flex-row md:items-center gap-4 md:justify-between">
+                    <div>
+                        <h2 id="step-title" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Marke wählen</h2>
+                        <p id="step-sub" class="text-sm text-slate-500 mt-1">Wählen Sie den Hersteller Ihres Fahrzeugs.</p>
+                    </div>
+                    <div class="relative w-full md:w-80" id="search-wrap">
+                        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+                        <input id="search" type="search" autocomplete="off" placeholder="Suchen …" class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-gold focus:ring-4 focus:ring-gold/15 outline-none text-sm transition">
+                    </div>
+                </div>
+
+                <div id="crumbs" class="px-4 sm:px-8 pt-4 flex flex-wrap gap-2"></div>
+
+                <!-- Inhalt -->
+                <div id="view" class="px-4 sm:px-8 py-6 md:py-8 min-h-[320px]"></div>
+            </div>
+
+            <!-- Vorteile -->
+            <section class="mt-16 md:mt-24">
+                <div class="text-center mb-12">
+                    <div class="gold-line mx-auto mb-4"></div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">Warum Chiptuning bei uns?</h2>
+                    <p class="mt-4 text-slate-500 max-w-xl mx-auto">Professionelle Softwareoptimierung – individuell abgestimmt auf Ihr Fahrzeug.</p>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-2xl p-7 border border-slate-100">
+                        <div class="w-12 h-12 bg-gold/10 rounded-xl flex items-center justify-center mb-5"><svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
+                        <h3 class="font-bold text-slate-900 mb-2">Mehr Leistung</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">Spürbar mehr PS und Drehmoment für souveränes Beschleunigen und Überholen.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-7 border border-slate-100">
+                        <div class="w-12 h-12 bg-gold/10 rounded-xl flex items-center justify-center mb-5"><svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg></div>
+                        <h3 class="font-bold text-slate-900 mb-2">Faire Preise</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">Transparente Beratung und ein faires Angebot – direkt bei uns in Kaltenberg.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-7 border border-slate-100">
+                        <div class="w-12 h-12 bg-gold/10 rounded-xl flex items-center justify-center mb-5"><svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></div>
+                        <h3 class="font-bold text-slate-900 mb-2">Jederzeit umkehrbar</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">Die Originalsoftware wird gesichert und kann jederzeit wieder aufgespielt werden.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-7 border border-slate-100">
+                        <div class="w-12 h-12 bg-gold/10 rounded-xl flex items-center justify-center mb-5"><svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div>
+                        <h3 class="font-bold text-slate-900 mb-2">Geprüfte Software</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">Bewährte Tuning-Software mit Sicherheitsreserven für Motor und Getriebe.</p>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mt-8 leading-relaxed max-w-4xl">
+                    * Je nach Fahrzeug und Motor. Alle Angaben sind Richtwerte ohne Gewähr; die tatsächliche Leistung kann je nach Fahrzeugzustand, Toleranzen und Kraftstoff abweichen.
+                    Eine Leistungssteigerung hat Auswirkungen auf Betriebserlaubnis, Versicherungsschutz sowie Gewährleistungs- bzw. Garantieansprüche Ihres Fahrzeugs. Wir beraten Sie gerne persönlich.
+                    <span id="data-updated"></span>
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="gold-line mx-auto mb-6"></div>
+            <p class="text-sm font-medium tracking-wide">NÖTSTALLER AUTOS &amp; KFZ-TEILE &mdash; Seit 2023</p>
+            <p class="text-xs text-slate-500 mt-2">&copy; 2026 Alle Rechte vorbehalten.</p>
+        </div>
+    </footer>
+
+    <script>
+    (function () {
+        'use strict';
+
+        var PHONE = '+436641046002';
+        var PHONE_LABEL = '0664 1046002';
+        var WHATSAPP = '436641046002';
+        var DATA_BASE = 'data/chiptuning/';
+
+        var STEPS = [
+            { key: 'brand', label: 'Marke', title: 'Marke wählen', sub: 'Wählen Sie den Hersteller Ihres Fahrzeugs.', ph: 'Marke suchen …' },
+            { key: 'model', label: 'Modell', title: 'Modell wählen', sub: 'Welches Modell fahren Sie?', ph: 'Modell suchen …' },
+            { key: 'gen', label: 'Baujahr', title: 'Baujahr wählen', sub: 'Wählen Sie Generation bzw. Baujahr.', ph: 'Baujahr oder Generation …' },
+            { key: 'engine', label: 'Motor', title: 'Motor wählen', sub: 'Wählen Sie die Motorisierung (Serienleistung).', ph: 'Motor suchen, z. B. 2.0 TDI …' },
+            { key: 'result', label: 'Ergebnis', title: 'Ihre Leistungsdaten', sub: 'Serie im Vergleich zur optimierten Software.', ph: '' }
+        ];
+
+        var state = { brands: [], updated: '', brandData: {}, brand: null, model: null, gen: null, engine: null, stage: 0, query: '' };
+        var $ = function (id) { return document.getElementById(id); };
+        var view = $('view'), search = $('search');
+
+        // ------------------------------------------------------------ Helpers
+        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+        function slug(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+        function fmt(n) { return n == null ? '–' : Number(n).toLocaleString('de-AT'); }
+        function norm(s) { return slug(s).replace(/-/g, ''); }
+        function matches(text, q) { if (!q) return true; var t = norm(text); return q.split(/\s+/).every(function (p) { return t.indexOf(norm(p)) !== -1; }); }
+        function genLabel(g) { return g.name ? g.name + ' · ' + g.years : g.years; }
+        function stepIndex() { return state.engine ? 4 : state.gen ? 3 : state.model ? 2 : state.brand ? 1 : 0; }
+        function fuelStyle(f) {
+            var k = (f || '').toLowerCase();
+            if (k.indexOf('diesel') > -1) return 'bg-slate-900 text-white';
+            if (k.indexOf('hybrid') > -1) return 'bg-emerald-100 text-emerald-700';
+            if (k.indexOf('elektr') > -1) return 'bg-sky-100 text-sky-700';
+            if (k.indexOf('gas') > -1) return 'bg-violet-100 text-violet-700';
+            return 'bg-gold/15 text-gold-dark';
+        }
+        function uniqueKeys(list, fn) {
+            var seen = {};
+            return list.map(function (item) { var k = fn(item) || 'x', n = k, i = 2; while (seen[n]) n = k + '-' + (i++); seen[n] = 1; return n; });
+        }
+        function loadScript(src) {
+            return new Promise(function (res, rej) {
+                var s = document.createElement('script');
+                s.src = src; s.async = true; s.onload = res; s.onerror = function () { rej(new Error('load ' + src)); };
+                document.head.appendChild(s);
+            });
+        }
+
+        // ------------------------------------------------------------ Data
+        var pending = {};
+        window.CT_SET_BRANDS = function (d) { state.brands = d.brands || []; state.updated = d.updated || ''; };
+        window.CT_BRAND_LOADED = function (d) {
+            d.models.forEach(function (m) {
+                m.generations.forEach(function (g) {
+                    var keys = uniqueKeys(g.engines, function (e) { return slug(e.name + '-' + (e.ps || '') + 'ps'); });
+                    g.engines.forEach(function (e, i) { e._k = keys[i]; });
+                });
+                var gk = uniqueKeys(m.generations, function (g) { return slug(g.name + '-' + g.years); });
+                m.generations.forEach(function (g, i) { g._k = gk[i]; });
+            });
+            var mk = uniqueKeys(d.models, function (m) { return slug(m.name); });
+            d.models.forEach(function (m, i) { m._k = mk[i]; });
+            state.brandData[d.slug] = d;
+            if (pending[d.slug]) { pending[d.slug](d); delete pending[d.slug]; }
+        };
+        function getBrand(slugName) {
+            if (state.brandData[slugName]) return Promise.resolve(state.brandData[slugName]);
+            return new Promise(function (res, rej) {
+                pending[slugName] = res;
+                loadScript(DATA_BASE + 'brands/' + slugName + '.js?v=' + encodeURIComponent(state.updated)).catch(rej);
+            });
+        }
+
+        // ------------------------------------------------------------ Routing (#marke/modell/baujahr/motor)
+        function setHash() {
+            var p = [];
+            if (state.brand) p.push(state.brand.slug);
+            if (state.model) p.push(state.model._k);
+            if (state.gen) p.push(state.gen._k);
+            if (state.engine) p.push(state.engine._k);
+            var h = p.length ? '#/' + p.join('/') : '';
+            if (location.hash !== h) history.replaceState(null, '', h || location.pathname);
+        }
+        function applyHash() {
+            var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+            state.brand = state.model = state.gen = state.engine = null; state.stage = 0;
+            if (!parts.length) return Promise.resolve();
+            var b = state.brands.filter(function (x) { return x.slug === parts[0]; })[0];
+            if (!b) return Promise.resolve();
+            return getBrand(b.slug).then(function (d) {
+                state.brand = d;
+                state.model = parts[1] ? d.models.filter(function (m) { return m._k === parts[1]; })[0] || null : null;
+                state.gen = state.model && parts[2] ? state.model.generations.filter(function (g) { return g._k === parts[2]; })[0] || null : null;
+                state.engine = state.gen && parts[3] ? state.gen.engines.filter(function (e) { return e._k === parts[3]; })[0] || null : null;
+            }).catch(function () {});
+        }
+
+        // ------------------------------------------------------------ Navigation
+        function go(level) {
+            if (level < 1) state.brand = null;
+            if (level < 2) state.model = null;
+            if (level < 3) state.gen = null;
+            if (level < 4) { state.engine = null; state.stage = 0; }
+            state.query = ''; search.value = '';
+            render(true);
+        }
+        function scrollToTop() {
+            var top = $('konfigurator').getBoundingClientRect().top + window.scrollY - 90;
+            if (window.scrollY > top + 40) window.scrollTo({ top: top, behavior: 'smooth' });
+        }
+
+        // ------------------------------------------------------------ Render
+        function renderStepper() {
+            var cur = stepIndex();
+            $('stepper').innerHTML = STEPS.map(function (s, i) {
+                var done = i < cur, active = i === cur;
+                var dot = done
+                    ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>'
+                    : (i + 1);
+                return '<li class="flex items-center gap-2 sm:gap-3 flex-shrink-0">' +
+                    '<button type="button" data-step="' + i + '" ' + (done ? '' : 'disabled') + ' class="flex items-center gap-2 group ' + (done ? 'cursor-pointer' : 'cursor-default') + '">' +
+                    '<span class="step-dot w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ' +
+                    (active ? 'bg-gold text-slate-900 ring-4 ring-gold/20' : done ? 'bg-slate-900 text-white group-hover:bg-gold group-hover:text-slate-900' : 'bg-slate-100 text-slate-400') + '">' + dot + '</span>' +
+                    '<span class="text-sm font-semibold ' + (active ? 'text-slate-900' : done ? 'text-slate-600 group-hover:text-gold' : 'text-slate-400') + '">' + s.label + '</span>' +
+                    '</button>' + (i < STEPS.length - 1 ? '<span class="w-6 sm:w-10 h-px ' + (i < cur ? 'bg-slate-900' : 'bg-slate-200') + '"></span>' : '') + '</li>';
+            }).join('');
+        }
+
+        function renderCrumbs() {
+            var c = [];
+            if (state.brand) c.push([1, state.brand.name]);
+            if (state.model) c.push([2, state.model.name]);
+            if (state.gen) c.push([3, genLabel(state.gen)]);
+            if (state.engine) c.push([4, state.engine.name + ' ' + (state.engine.ps || '') + ' PS']);
+            $('crumbs').innerHTML = c.map(function (x) {
+                return '<button type="button" data-crumb="' + (x[0] - 1) + '" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-100 hover:bg-gold/15 hover:text-gold-dark text-slate-600 px-3 py-1.5 rounded-full transition">' +
+                    esc(x[1]) + '<svg class="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>';
+            }).join('');
+        }
+
+        function empty(msg) {
+            return '<div class="text-center py-16 fade-in"><div class="w-14 h-14 rounded-2xl bg-slate-100 mx-auto flex items-center justify-center mb-4"><svg class="w-7 h-7 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg></div>' +
+                '<p class="text-slate-600 font-medium">' + msg + '</p>' +
+                '<a href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hallo, ich interessiere mich für Chiptuning, finde mein Fahrzeug aber nicht in der Liste. Mein Fahrzeug: ') + '" target="_blank" rel="noopener" class="inline-flex mt-4 text-sm font-semibold text-gold hover:text-gold-dark">Fahrzeug nicht gefunden? Schreiben Sie uns →</a></div>';
+        }
+
+        function renderBrands() {
+            var q = state.query;
+            var list = state.brands.filter(function (b) { return matches(b.name, q); });
+            if (!state.brands.length) return view.innerHTML = empty('Die Tuning-Datenbank wird gerade aktualisiert. Bitte kontaktieren Sie uns direkt.');
+            if (!list.length) return view.innerHTML = empty('Keine Marke gefunden.');
+            view.innerHTML = '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 fade-in">' + list.map(function (b) {
+                return '<button type="button" data-brand="' + esc(b.slug) + '" class="tile text-left bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3">' +
+                    '<span class="w-11 h-11 flex-shrink-0 rounded-xl bg-slate-900 text-gold font-extrabold text-sm flex items-center justify-center">' + esc(b.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase()) + '</span>' +
+                    '<span class="min-w-0"><span class="block font-semibold text-slate-900 truncate">' + esc(b.name) + '</span>' +
+                    '<span class="block text-xs text-slate-400">' + fmt(b.models) + ' Modelle</span></span></button>';
+            }).join('') + '</div>';
+        }
+
+        function renderModels() {
+            var q = state.query, models = state.brand.models.filter(function (m) { return matches(state.brand.name + ' ' + m.name, q); });
+            if (!models.length) return view.innerHTML = empty('Kein Modell gefunden.');
+            view.innerHTML = '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 fade-in">' + models.map(function (m) {
+                var years = m.generations.map(function (g) { return g.years; });
+                var engines = m.generations.reduce(function (a, g) { return a + g.engines.length; }, 0);
+                return '<button type="button" data-model="' + esc(m._k) + '" class="tile text-left bg-white border border-slate-200 rounded-2xl p-4">' +
+                    '<span class="block font-bold text-slate-900 text-lg leading-tight">' + esc(m.name) + '</span>' +
+                    '<span class="block text-xs text-slate-400 mt-1">' + m.generations.length + ' Generation' + (m.generations.length === 1 ? '' : 'en') + ' · ' + engines + ' Motoren</span></button>';
+            }).join('') + '</div>';
+        }
+
+        function renderGens() {
+            var q = state.query, gens = state.model.generations.filter(function (g) { return matches(g.name + ' ' + g.years, q); });
+            if (!gens.length) return view.innerHTML = empty('Keine passende Generation gefunden.');
+            view.innerHTML = '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 fade-in">' + gens.slice().reverse().map(function (g) {
+                var fuels = {};
+                g.engines.forEach(function (e) { if (e.fuel) fuels[e.fuel] = 1; });
+                return '<button type="button" data-gen="' + esc(g._k) + '" class="tile text-left bg-white border border-slate-200 rounded-2xl p-5 flex items-center gap-4">' +
+                    '<span class="w-12 h-12 rounded-xl bg-gold/10 text-gold flex items-center justify-center flex-shrink-0"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span>' +
+                    '<span class="min-w-0 flex-1"><span class="block font-bold text-slate-900">' + esc(g.years) + '</span>' +
+                    '<span class="block text-sm text-slate-500 truncate">' + esc(state.model.name + ' ' + g.name) + '</span>' +
+                    '<span class="flex flex-wrap gap-1.5 mt-2">' + Object.keys(fuels).map(function (f) { return '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ' + fuelStyle(f) + '">' + esc(f) + '</span>'; }).join('') +
+                    '<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">' + g.engines.length + ' Motoren</span></span></span>' +
+                    '<svg class="w-5 h-5 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>';
+            }).join('') + '</div>';
+        }
+
+        function renderEngines() {
+            var q = state.query, groups = {}, order = [];
+            state.gen.engines.forEach(function (e) {
+                if (!matches(e.name + ' ' + (e.ps || '') + ' ' + (e.info || '') + ' ' + (e.fuel || ''), q)) return;
+                var f = e.fuel || 'Sonstige';
+                if (!groups[f]) { groups[f] = []; order.push(f); }
+                groups[f].push(e);
+            });
+            if (!order.length) return view.innerHTML = empty('Kein passender Motor gefunden.');
+            view.innerHTML = '<div class="space-y-8 fade-in">' + order.map(function (f) {
+                return '<div><div class="flex items-center gap-3 mb-3"><span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ' + fuelStyle(f) + '">' + esc(f) + '</span><span class="h-px flex-1 bg-slate-100"></span></div>' +
+                    '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">' + groups[f].map(function (e) {
+                        var st = (e.stages || [])[0], gain = st && st.ps && st.ps[1] && st.ps[0] ? st.ps[1] - st.ps[0] : null;
+                        return '<button type="button" data-engine="' + esc(e._k) + '" class="tile text-left bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3">' +
+                            '<span class="min-w-0 flex-1"><span class="block font-semibold text-slate-900 truncate">' + esc(e.name) + '</span>' +
+                            '<span class="block text-xs text-slate-400 mt-0.5">' + (e.kw ? e.kw + ' kW / ' : '') + (e.ps ? e.ps + ' PS' : '') + (e.info ? ' · ' + esc(e.info) : '') + '</span></span>' +
+                            (gain ? '<span class="flex-shrink-0 text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">+' + gain + ' PS</span>' : '') + '</button>';
+                    }).join('') + '</div></div>';
+            }).join('') + '</div>';
+        }
+
+        function metric(label, unit, vals) {
+            var o = vals[0], t = vals[1], max = Math.max(o || 0, t || 0) || 1, diff = (t || 0) - (o || 0), pct = o ? Math.round(diff / o * 100) : 0;
+            return '<div class="bg-slate-50 rounded-2xl p-5 sm:p-6">' +
+                '<div class="flex items-start justify-between gap-4 mb-5"><div><p class="text-xs font-bold uppercase tracking-wider text-slate-400">' + label + '</p>' +
+                '<p class="mt-1 text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">' + fmt(t) + '<span class="text-lg font-bold text-slate-400 ml-1">' + unit + '</span></p></div>' +
+                '<div class="text-right"><p class="text-2xl sm:text-3xl font-extrabold text-emerald-600">+' + fmt(diff) + '<span class="text-sm ml-0.5">' + unit + '</span></p><p class="text-xs font-semibold text-emerald-600/80">+' + pct + ' %</p></div></div>' +
+                '<div class="space-y-3">' +
+                '<div><div class="flex justify-between text-xs font-medium text-slate-500 mb-1.5"><span>Serie</span><span>' + fmt(o) + ' ' + unit + '</span></div><div class="bg-slate-200/70 rounded-full"><div class="bar bg-slate-400" data-w="' + (o / max * 100) + '"></div></div></div>' +
+                '<div><div class="flex justify-between text-xs font-semibold text-slate-900 mb-1.5"><span>Nach Optimierung</span><span>' + fmt(t) + ' ' + unit + '</span></div><div class="bg-slate-200/70 rounded-full"><div class="bar bg-gradient-to-r from-gold-dark to-gold" data-w="' + (t / max * 100) + '"></div></div></div>' +
+                '</div></div>';
+        }
+
+        function renderResult() {
+            var b = state.brand, m = state.model, g = state.gen, e = state.engine, stages = e.stages || [];
+            if (state.stage >= stages.length) state.stage = 0;
+            var st = stages[state.stage];
+            var vehicle = b.name + ' ' + m.name + ' ' + (g.name ? g.name + ' ' : '') + '(' + g.years + ') ' + e.name + ' ' + (e.ps ? e.ps + ' PS' : '');
+            var stageLabel = st ? 'Stufe ' + st.stage : 'Chiptuning';
+            var msg = 'Hallo, ich interessiere mich für Chiptuning (' + stageLabel + ') für mein Fahrzeug: ' + vehicle +
+                (st && st.ps ? ' – ' + st.ps[0] + ' → ' + st.ps[1] + ' PS' : '') + '. Bitte um ein Angebot bzw. einen Termin.';
+
+            var tabs = stages.length > 1 ? '<div class="inline-flex bg-slate-100 rounded-xl p-1 mb-6">' + stages.map(function (s, i) {
+                return '<button type="button" data-stage="' + i + '" class="px-4 py-2 rounded-lg text-sm font-semibold transition ' + (i === state.stage ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900') + '">Stufe ' + s.stage + '</button>';
+            }).join('') + '</div>' : '';
+
+            var metrics = st ? '<div class="grid md:grid-cols-2 gap-4">' +
+                (st.ps ? metric('Leistung', 'PS', st.ps) : '') + (st.nm ? metric('Drehmoment', 'Nm', st.nm) : '') + '</div>'
+                : '<div class="bg-slate-50 rounded-2xl p-8 text-center"><p class="font-semibold text-slate-900">Leistungswerte auf Anfrage</p><p class="text-sm text-slate-500 mt-1">Für diesen Motor erstellen wir Ihnen gerne ein individuelles Angebot.</p></div>';
+
+            view.innerHTML = '<div class="fade-in">' +
+                '<div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6">' +
+                '<div><p class="text-sm font-semibold text-gold uppercase tracking-wider">' + esc(b.name + ' · ' + m.name + (g.name ? ' · ' + g.name : '')) + '</p>' +
+                '<h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">' + esc(e.name) + ' <span class="text-slate-400 font-bold">' + (e.ps ? e.ps + ' PS' : '') + '</span></h3>' +
+                '<div class="flex flex-wrap gap-2 mt-3">' +
+                (e.fuel ? '<span class="text-xs font-semibold px-2.5 py-1 rounded-full ' + fuelStyle(e.fuel) + '">' + esc(e.fuel) + '</span>' : '') +
+                '<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Baujahr ' + esc(g.years) + '</span>' +
+                (e.kw ? '<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">' + e.kw + ' kW</span>' : '') +
+                (e.info ? '<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">' + esc(e.info) + '</span>' : '') +
+                '</div></div>' +
+                '<button type="button" data-crumb="3" class="self-start lg:self-auto text-sm font-semibold text-slate-500 hover:text-gold inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>Anderen Motor wählen</button></div>' +
+                tabs + metrics +
+                '<div class="mt-6 rounded-2xl bg-slate-900 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center gap-6 lg:justify-between relative overflow-hidden">' +
+                '<div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-gold/10 blur-2xl"></div>' +
+                '<div class="relative"><p class="text-white text-xl font-bold">Interesse an ' + esc(stageLabel) + '?</p><p class="text-slate-400 text-sm mt-1">Jetzt unverbindlich anfragen – wir melden uns mit Preis und Termin.</p></div>' +
+                '<div class="relative flex flex-col sm:flex-row gap-3">' +
+                '<a href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-6 py-3.5 rounded-xl transition text-sm">' +
+                '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp-Anfrage</a>' +
+                '<a href="tel:' + PHONE + '" class="inline-flex items-center justify-center gap-2 bg-gold hover:bg-gold-dark text-slate-900 font-semibold px-6 py-3.5 rounded-xl transition text-sm">' +
+                '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.517l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>' + PHONE_LABEL + '</a>' +
+                '</div></div>' +
+                '<p class="text-xs text-slate-400 mt-4">Richtwerte ohne Gewähr. Eine Leistungssteigerung hat Auswirkungen auf Betriebserlaubnis, Versicherungsschutz sowie Gewährleistungs- und Garantieansprüche.</p>' +
+                '</div>';
+            requestAnimationFrame(function () { requestAnimationFrame(function () {
+                Array.prototype.forEach.call(view.querySelectorAll('.bar'), function (el) { el.style.width = el.getAttribute('data-w') + '%'; });
+            }); });
+        }
+
+        function render(scroll) {
+            var i = stepIndex(), s = STEPS[i];
+            renderStepper(); renderCrumbs();
+            $('step-title').textContent = s.title;
+            $('step-sub').textContent = i === 1 ? state.brand.name + ' – ' + s.sub : i === 2 ? state.brand.name + ' ' + state.model.name + ' – ' + s.sub : i === 3 ? state.brand.name + ' ' + state.model.name + ' ' + (state.gen.name || state.gen.years) + ' – ' + s.sub : s.sub;
+            $('search-wrap').style.display = i === 4 ? 'none' : '';
+            search.placeholder = s.ph;
+            [renderBrands, renderModels, renderGens, renderEngines, renderResult][i]();
+            setHash();
+            if (scroll) scrollToTop();
+        }
+
+        function loading() {
+            view.innerHTML = '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">' + new Array(15).join('<div class="skeleton h-[74px] rounded-2xl"></div>') + '</div>';
+        }
+
+        // ------------------------------------------------------------ Events
+        view.addEventListener('click', function (ev) {
+            var t = ev.target.closest('button'); if (!t) return;
+            if (t.hasAttribute('data-brand')) {
+                var sl = t.getAttribute('data-brand'); loading();
+                getBrand(sl).then(function (d) { state.brand = d; state.query = ''; search.value = ''; render(true); })
+                    .catch(function () { view.innerHTML = empty('Daten für diese Marke konnten nicht geladen werden.'); });
+            } else if (t.hasAttribute('data-model')) {
+                state.model = state.brand.models.filter(function (m) { return m._k === t.getAttribute('data-model'); })[0];
+                state.query = ''; search.value = '';
+                if (state.model.generations.length === 1) state.gen = state.model.generations[0];
+                render(true);
+            } else if (t.hasAttribute('data-gen')) {
+                state.gen = state.model.generations.filter(function (g) { return g._k === t.getAttribute('data-gen'); })[0];
+                state.query = ''; search.value = ''; render(true);
+            } else if (t.hasAttribute('data-engine')) {
+                state.engine = state.gen.engines.filter(function (e) { return e._k === t.getAttribute('data-engine'); })[0];
+                state.stage = 0; render(true);
+            } else if (t.hasAttribute('data-stage')) {
+                state.stage = +t.getAttribute('data-stage'); render(false);
+            } else if (t.hasAttribute('data-crumb')) {
+                go(+t.getAttribute('data-crumb'));
+            }
+        });
+        $('crumbs').addEventListener('click', function (ev) { var t = ev.target.closest('[data-crumb]'); if (t) go(+t.getAttribute('data-crumb')); });
+        $('stepper').addEventListener('click', function (ev) { var t = ev.target.closest('[data-step]'); if (t && !t.disabled) go(+t.getAttribute('data-step')); });
+        search.addEventListener('input', function () { state.query = search.value.trim(); [renderBrands, renderModels, renderGens, renderEngines][stepIndex()](); });
+        search.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') { var first = view.querySelector('button.tile'); if (first) first.click(); }
+        });
+        window.addEventListener('hashchange', function () { applyHash().then(function () { render(false); }); });
+
+        // Nav
+        var nav = $('navbar');
+        function onScroll() { nav.classList.toggle('nav-scrolled', window.scrollY > 40); }
+        window.addEventListener('scroll', onScroll); onScroll();
+        $('mobile-btn').addEventListener('click', function () { $('mobile-menu').classList.toggle('hidden'); });
+
+        // ------------------------------------------------------------ Init
+        loading();
+        loadScript(DATA_BASE + 'brands.js?v=' + Date.now().toString().slice(0, -5)).catch(function () {}).then(function () {
+            var engines = state.brands.reduce(function (a, b) { return a + (b.engines || 0); }, 0);
+            $('stat-brands').textContent = state.brands.length ? fmt(state.brands.length) : '–';
+            $('stat-engines').textContent = engines ? fmt(engines) : '–';
+            if (state.updated) $('data-updated').textContent = 'Datenstand: ' + new Date(state.updated).toLocaleDateString('de-AT') + '.';
+            return applyHash();
+        }).then(function () { render(false); });
+    })();
+    </script>
+</body>
+</html>
