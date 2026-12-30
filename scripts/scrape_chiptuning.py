@@ -184,12 +184,14 @@ def parse_engines(page):
             kw = re.search(r"(\d+)\s*kW", right, re.I)
             ps = re.search(r"(\d+)\s*Ps", right, re.I)
             tip = re.search(r'<div class="tooltip info"><span>(.*?)</span>', li, re.S)
+            in_dev = bool(re.search(r'in-development|tooltip show development|In Entwicklung', li, re.I))
             out.append({
                 "name": clean(am.group(2)),
                 "fuel": fuel,
                 "kw": int(kw.group(1)) if kw else None,
                 "ps": int(ps.group(1)) if ps else None,
                 "info": clean(tip.group(1)) if tip else "",
+                "dev": in_dev,
                 "path": norm_href(am.group(1)),
             })
     return out
@@ -257,11 +259,11 @@ def crawl_model(brand_name, model, get, build_only):
             continue
         g_out = {"name": gen["name"], "years": gen["years"], "engines": []}
         for eng in parse_engines(gpage):
-            epage = get(eng["path"])
+            epage = None if (eng.get("dev") or not eng["path"] or eng["path"] == "#") else get(eng["path"])
             stages = parse_stages(epage) if epage else []
-            if not epage:
+            if not epage and not eng.get("dev") and eng["path"] not in ("", "#"):
                 missing += 1
-            e_out = {k: v for k, v in eng.items() if k != "path" and v not in (None, "")}
+            e_out = {k: v for k, v in eng.items() if k != "path" and v not in (None, "", False)}
             if stages:
                 e_out["stages"] = stages
             g_out["engines"].append(e_out)

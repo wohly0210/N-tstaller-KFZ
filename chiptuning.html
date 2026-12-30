@@ -389,9 +389,9 @@
                     '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">' + groups[f].map(function (e) {
                         var st = (e.stages || [])[0], gain = st && st.ps && st.ps[1] && st.ps[0] ? st.ps[1] - st.ps[0] : null;
                         return '<button type="button" data-engine="' + esc(e._k) + '" class="tile text-left bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3">' +
-                            '<span class="min-w-0 flex-1"><span class="block font-semibold text-slate-900 truncate">' + esc(e.name) + '</span>' +
+                            '<span class="min-w-0 flex-1"><span class="block font-semibold ' + (e.dev ? 'text-slate-500' : 'text-slate-900') + ' truncate">' + esc(e.name) + '</span>' +
                             '<span class="block text-xs text-slate-400 mt-0.5">' + (e.kw ? e.kw + ' kW / ' : '') + (e.ps ? e.ps + ' PS' : '') + (e.info ? ' · ' + esc(e.info) : '') + '</span></span>' +
-                            (gain ? '<span class="flex-shrink-0 text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">+' + gain + ' PS</span>' : '') + '</button>';
+                            (gain ? '<span class="flex-shrink-0 text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">+' + gain + ' PS</span>' : (e.dev ? '<span class="flex-shrink-0 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-full">In Entwicklung</span>' : '')) + '</button>';
                     }).join('') + '</div></div>';
             }).join('') + '</div>';
         }
@@ -414,7 +414,9 @@
             var st = stages[state.stage];
             var vehicle = b.name + ' ' + m.name + ' ' + (g.name ? g.name + ' ' : '') + '(' + g.years + ') ' + e.name + ' ' + (e.ps ? e.ps + ' PS' : '');
             var stageLabel = st ? 'Stufe ' + st.stage : 'Chiptuning';
-            var msg = 'Hallo, ich interessiere mich für Chiptuning (' + stageLabel + ') für mein Fahrzeug: ' + vehicle +
+            var msg = e.dev
+                ? 'Hallo, ich interessiere mich für Chiptuning für mein Fahrzeug: ' + vehicle + ' (aktuell als "In Entwicklung" gelistet). Bitte informieren Sie mich, sobald die Software verfügbar ist.'
+                : 'Hallo, ich interessiere mich für Chiptuning (' + stageLabel + ') für mein Fahrzeug: ' + vehicle +
                 (st && st.ps ? ' – ' + st.ps[0] + ' → ' + st.ps[1] + ' PS' : '') + '. Bitte um ein Angebot bzw. einen Termin.';
 
             var tabs = stages.length > 1 ? '<div class="inline-flex bg-slate-100 rounded-xl p-1 mb-6">' + stages.map(function (s, i) {
@@ -423,7 +425,9 @@
 
             var metrics = st ? '<div class="grid md:grid-cols-2 gap-4">' +
                 (st.ps ? metric('Leistung', 'PS', st.ps) : '') + (st.nm ? metric('Drehmoment', 'Nm', st.nm) : '') + '</div>'
-                : '<div class="bg-slate-50 rounded-2xl p-8 text-center"><p class="font-semibold text-slate-900">Leistungswerte auf Anfrage</p><p class="text-sm text-slate-500 mt-1">Für diesen Motor erstellen wir Ihnen gerne ein individuelles Angebot.</p></div>';
+                : (e.dev
+                    ? '<div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-8 text-center"><div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 mx-auto flex items-center justify-center mb-3"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div><p class="font-bold text-slate-900 text-lg">In Entwicklung</p><p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Die Softwareoptimierung für diesen Motor befindet sich aktuell in Entwicklung. Gerne informieren wir Sie, sobald sie verfügbar ist.</p></div>'
+                    : '<div class="bg-slate-50 rounded-2xl p-8 text-center"><p class="font-semibold text-slate-900">Leistungswerte auf Anfrage</p><p class="text-sm text-slate-500 mt-1">Für diesen Motor erstellen wir Ihnen gerne ein individuelles Angebot.</p></div>');
 
             view.innerHTML = '<div class="fade-in">' +
                 '<div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6">' +
