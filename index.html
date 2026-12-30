@@ -45,8 +45,13 @@
       ]
     }
     </script>
-    <!-- Preload LCP hero image -->
-    <link rel="preload" as="image" href="kellen-riggin-XPEH2-JV_bk-unsplash.webp">
+    <!-- Favicon & Theme -->
+    <link rel="icon" type="image/webp" href="storiesdown.co_notstaller_reifen.felgen.webp">
+    <link rel="apple-touch-icon" href="storiesdown.co_notstaller_reifen.felgen.webp">
+    <meta name="theme-color" content="#0f172a">
+    <!-- Preload LCP hero image & preconnects -->
+    <link rel="preload" as="image" href="kellen-riggin-XPEH2-JV_bk-unsplash.webp" fetchpriority="high">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -123,9 +128,15 @@
             .nav-link, .mobile-link { min-height: 44px; display: flex; align-items: center; }
             #mobile-btn { min-width: 44px; min-height: 44px; }
         }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .animate-on-scroll { opacity: 1 !important; animation: none !important; }
+            .card-hover { transition: none !important; }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
+    <a href="#leistungen" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:bg-gold focus:text-slate-900 focus:font-semibold focus:px-4 focus:py-2 focus:rounded-lg">Zum Inhalt springen</a>
 
     <!-- Navigation -->
     <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-transparent">
@@ -142,7 +153,7 @@
                     <a href="#kontakt" class="nav-link text-sm font-medium text-white hover:text-gold transition-colors duration-300 tracking-wide uppercase" style="text-shadow: 0 1px 3px rgba(0,0,0,0.4)">Kontakt</a>
                 </div>
                 <!-- Mobile Menu Button -->
-                <button id="mobile-btn" class="md:hidden p-2 rounded-lg hover:bg-white/10 transition" aria-label="Menü öffnen">
+                <button id="mobile-btn" class="md:hidden p-2 rounded-lg hover:bg-white/10 transition" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu">
                     <svg class="mobile-btn-icon w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
             </div>
@@ -161,7 +172,7 @@
     <!-- Hero Section -->
     <section class="hero-bg min-h-[85vh] md:min-h-screen flex items-center relative">
         <!-- Hero background photo with fade -->
-        <img src="kellen-riggin-XPEH2-JV_bk-unsplash.webp" alt="" class="hero-photo" aria-hidden="true" fetchpriority="high" decoding="async">
+        <img src="kellen-riggin-XPEH2-JV_bk-unsplash.webp" alt="" class="hero-photo" width="1920" height="1080" aria-hidden="true" fetchpriority="high" decoding="async">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 relative z-10 w-full">
             <div class="max-w-3xl">
                 <div class="gold-line mb-6"></div>
@@ -193,7 +204,7 @@
                 <!-- Card 01: Gebrauchtwagen -->
                 <div class="card-hover group bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden animate-on-scroll flex flex-col lg:col-span-2">
                     <div class="relative aspect-[16/10] bg-slate-100">
-                        <img src="assets/service-gebrauchtwagen.webp" alt="Geprüfte Gebrauchtwagen bei Nötstaller" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" decoding="async">
+                        <img src="assets/service-gebrauchtwagen.webp" alt="Geprüfte Gebrauchtwagen bei Nötstaller" width="900" height="506" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" decoding="async">
                         <span class="absolute -bottom-3 left-6 z-10 bg-white border border-amber-200/80 text-[#8b6f28] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">Handverlesen · Geprüft</span>
                     </div>
                     <div class="p-6 pt-7 flex flex-col flex-1">
@@ -215,7 +226,7 @@
                 <!-- Card 02: Reifen & Felgen -->
                 <div class="card-hover group bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden animate-on-scroll delay-1 flex flex-col lg:col-span-2">
                     <div class="relative aspect-[16/10] bg-slate-100">
-                        <img src="assets/service-reifen.webp" alt="Reifen & Felgen bei Nötstaller" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" decoding="async">
+                        <img src="assets/service-reifen.webp" alt="Reifen & Felgen bei Nötstaller" width="900" height="506" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" decoding="async">
                         <span class="absolute -bottom-3 left-6 z-10 bg-white border border-amber-200/80 text-[#8b6f28] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">Montage &amp; Wunschfelgen</span>
                     </div>
                     <div class="p-6 pt-7 flex flex-col flex-1">
@@ -237,7 +248,7 @@
                 <!-- Card 03: KFZ-Ersatzteile -->
                 <div class="card-hover group bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden animate-on-scroll delay-2 flex flex-col lg:col-span-2">
                     <div class="relative aspect-[16/10] bg-slate-100">
-                        <img src="assets/service-ersatzteile.webp" alt="KFZ-Ersatzteile bei Nötstaller" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" decoding="async">
+                        <img src="assets/service-ersatzteile.webp" alt="KFZ-Ersatzteile bei Nötstaller" width="900" height="506" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" decoding="async">
                         <span class="absolute -bottom-3 left-6 z-10 bg-white border border-amber-200/80 text-[#8b6f28] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">Schnelle Verfügbarkeit</span>
                     </div>
                     <div class="p-6 pt-7 flex flex-col flex-1">
@@ -260,7 +271,7 @@
                 <!-- Card 04: Chiptuning -->
                 <a href="chiptuning.html" class="card-hover group bg-gradient-to-br from-white via-white to-amber-50/40 rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden animate-on-scroll delay-2 flex flex-col sm:flex-row lg:col-span-3">
                     <div class="relative sm:w-[44%] min-h-[200px] bg-slate-100 overflow-hidden flex-shrink-0">
-                        <img src="assets/service-chiptuning.webp" alt="Chiptuning auf dem Leistungsprüfstand" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" decoding="async">
+                        <img src="assets/service-chiptuning.webp" alt="Chiptuning auf dem Leistungsprüfstand" width="900" height="506" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" decoding="async">
                         <span class="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur-sm border border-amber-200/80 text-[#8b6f28] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">Mehr Leistung &amp; Drehmoment</span>
                     </div>
                     <div class="p-6 flex flex-col flex-1">
@@ -280,7 +291,7 @@
                 <!-- Card 05: Busverleih -->
                 <button type="button" id="open-bus-modal" class="text-left card-hover group bg-gradient-to-br from-white via-white to-amber-50/40 rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden animate-on-scroll delay-2 flex flex-col sm:flex-row lg:col-span-3 cursor-pointer">
                     <div class="relative sm:w-[44%] min-h-[200px] bg-slate-100 overflow-hidden flex-shrink-0">
-                        <img src="assets/busverleih-t5.webp" alt="VW T5 Caravelle Allrad Busverleih" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" decoding="async">
+                        <img src="assets/busverleih-t5.webp" alt="VW T5 Caravelle Allrad Busverleih" width="1092" height="1006" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" decoding="async">
                         <span class="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur-sm border border-amber-200/80 text-[#8b6f28] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">ab € 0,50 / km · Allrad</span>
                     </div>
                     <div class="p-6 flex flex-col flex-1">
@@ -393,6 +404,7 @@
                     <div class="flex flex-col p-4 md:p-6 gap-3">
                         <div class="flex-1 min-h-[280px] rounded-2xl overflow-hidden">
                             <iframe
+                                title="Standort von Nötstaller Autos & KFZ-Teile auf Google Maps"
                                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2649.0!2d14.7347715!3d48.4521216!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47730700798675eb%3A0x2cf21b81ef82bfaf!2sN%C3%96TSTALLER%20AUTOS%20%26%20KFZ-TEILE!5e0!3m2!1sde!2sat!4v1"
                                 width="100%" height="100%" style="border:0; min-height:280px; display:block;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
                             </iframe>
@@ -454,7 +466,7 @@
             <div class="grid md:grid-cols-12 gap-6 items-center">
                 <!-- Vollständiges Bus-Bild (ohne Zuschnitt, abgerundete Ecken) -->
                 <div class="md:col-span-6">
-                    <img src="assets/busverleih-t5.webp" alt="VW T5 Caravelle Allrad (2015)" class="w-full h-auto rounded-2xl shadow-md block">
+                    <img src="assets/busverleih-t5.webp" alt="VW T5 Caravelle Allrad (2015)" width="1092" height="1006" class="w-full h-auto rounded-2xl shadow-md block" loading="lazy" decoding="async">
                 </div>
 
                 <!-- Fahrzeugdaten & Preis -->
@@ -510,8 +522,14 @@
         // Mobile menu toggle
         const btn = document.getElementById('mobile-btn');
         const menu = document.getElementById('mobile-menu');
-        btn.addEventListener('click', () => menu.classList.toggle('hidden'));
-        document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => menu.classList.add('hidden')));
+        btn.addEventListener('click', () => {
+            const hidden = menu.classList.toggle('hidden');
+            btn.setAttribute('aria-expanded', String(!hidden));
+        });
+        document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => {
+            menu.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+        }));
         // Scroll animations
         const obs = new IntersectionObserver((entries) => {
             entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
