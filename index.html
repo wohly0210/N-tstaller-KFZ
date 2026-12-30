@@ -84,11 +84,23 @@
             background: radial-gradient(circle at 70% 30%, rgba(212,175,55,0.08) 0%, transparent 60%),
                         radial-gradient(circle at 20% 80%, rgba(212,175,55,0.05) 0%, transparent 50%);
         }
-        .hero-photo {
+        .hero-media {
             position: absolute;
             top: 0;
             right: 0;
             width: 70%;
+            height: 100%;
+            pointer-events: none;
+            animation: heroMediaIn 0.4s ease-out both;
+        }
+        .hero-parallax {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            will-change: transform;
+        }
+        .hero-photo {
+            width: 100%;
             height: 100%;
             object-fit: cover;
             object-position: right center;
@@ -102,18 +114,96 @@
             mask-composite: intersect;
             pointer-events: none;
         }
+        .taillight-glow {
+            position: absolute;
+            top: 48.4%;
+            left: 55%;
+            width: 360px;
+            height: 220px;
+            max-width: 75%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: radial-gradient(ellipse at center,
+                rgba(255, 55, 55, 0.85) 0%,
+                rgba(220, 20, 20, 0.42) 36%,
+                rgba(180, 10, 10, 0.12) 62%,
+                transparent 78%);
+            mix-blend-mode: screen;
+            opacity: 0;
+            pointer-events: none;
+            will-change: transform, opacity;
+            animation:
+                taillightIgnition 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards,
+                taillightPulse 3.8s ease-in-out 0.6s infinite;
+        }
         @media (max-width: 767px) {
-            .hero-photo {
+            .hero-media {
                 top: auto;
                 bottom: 0;
                 width: 100%;
                 height: 55%;
+            }
+            .hero-photo {
                 object-fit: cover;
                 object-position: center 40%;
                 -webkit-mask-image: linear-gradient(to top, black 0%, black 30%, transparent 90%);
                 mask-image: linear-gradient(to top, black 0%, black 30%, transparent 90%);
             }
+            .taillight-glow {
+                width: 240px;
+                height: 150px;
+            }
         }
+
+        /* Hero 4-Phase Animations (60fps: transform & opacity only) */
+        @keyframes heroMediaIn {
+            from { opacity: 0.25; transform: scale(1.03); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes taillightIgnition {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            45% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.12); }
+            100% { opacity: 0.42; transform: translate(-50%, -50%) scale(1); }
+        }
+        @keyframes taillightPulse {
+            0%, 100% { opacity: 0.36; transform: translate(-50%, -50%) scale(0.98); }
+            50% { opacity: 0.62; transform: translate(-50%, -50%) scale(1.04); }
+        }
+        @keyframes navFadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes lineDraw {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+        @keyframes maskSlideUp {
+            from { opacity: 0; transform: translateY(110%); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes springSlideUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scrollFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 0.85; transform: translateY(0); }
+        }
+        @keyframes scrollBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(6px); }
+        }
+
+        .hero-nav-anim { animation: navFadeIn 0.32s ease-out both; }
+        .hero-line-anim { transform-origin: left center; animation: lineDraw 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both; }
+        .hero-mask { overflow: hidden; display: block; }
+        .hero-word-1 { display: inline-block; animation: maskSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both; }
+        .hero-word-2 { display: inline-block; animation: maskSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both; }
+        .hero-sub-anim { animation: springSlideUp 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) 0.60s both; }
+        .hero-cta-anim { animation: springSlideUp 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) 0.72s both; }
+        .hero-cta-btn { transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.25s ease, background-color 0.25s ease; }
+        .hero-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(212, 175, 55, 0.38); }
+        .hero-scroll-wrap { animation: scrollFadeIn 0.4s ease-out 0.88s both; }
+        .hero-scroll-arrow { animation: scrollBounce 2.2s ease-in-out 1.3s infinite; }
         /* Performance: reduce layout shifts */
         html { scroll-behavior: smooth; }
         .vehicle-img { background: linear-gradient(135deg, #e2e8f0, #cbd5e1); }
@@ -131,7 +221,15 @@
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             .animate-on-scroll { opacity: 1 !important; animation: none !important; }
-            .card-hover { transition: none !important; }
+            .card-hover, .hero-cta-btn { transition: none !important; }
+            .hero-media, .taillight-glow, .hero-nav-anim, .hero-line-anim,
+            .hero-word-1, .hero-word-2, .hero-sub-anim, .hero-cta-anim,
+            .hero-scroll-wrap, .hero-scroll-arrow {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            .taillight-glow { opacity: 0.4 !important; transform: translate(-50%, -50%) !important; }
         }
     </style>
 </head>
@@ -139,7 +237,7 @@
     <a href="#leistungen" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:bg-gold focus:text-slate-900 focus:font-semibold focus:px-4 focus:py-2 focus:rounded-lg">Zum Inhalt springen</a>
 
     <!-- Navigation -->
-    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-transparent">
+    <nav id="navbar" class="hero-nav-anim fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-transparent">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 md:h-20">
                 <a href="#" class="flex-shrink-0" aria-label="Nötstaller – zur Startseite">
@@ -170,26 +268,41 @@
     </nav>
 
     <!-- Hero Section -->
-    <section class="hero-bg min-h-[85vh] md:min-h-screen flex items-center relative">
-        <!-- Hero background photo with fade -->
-        <img src="kellen-riggin-XPEH2-JV_bk-unsplash.webp" alt="" class="hero-photo" width="1920" height="1080" aria-hidden="true" fetchpriority="high" decoding="async">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 relative z-10 w-full">
-            <div class="max-w-3xl">
-                <div class="gold-line mb-6"></div>
-                <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight tracking-tight mb-6">
-                    Autos,<br>Reifen &amp; <span class="text-gold">KFZ-Teile</span>
-                </h1>
-                <p class="text-lg md:text-xl text-slate-300 mb-10 max-w-xl leading-relaxed font-light">
-                    Ihr vertrauensvoller Partner für Gebrauchtwagen, hochwertige Reifen, Felgen und KFZ-Ersatzteile in Kaltenberg.
-                </p>
-                <a href="#fahrzeugmarkt" class="inline-flex items-center gap-2 bg-gold hover:bg-gold-dark text-slate-900 font-semibold px-8 py-4 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-gold/20 text-sm uppercase tracking-wider">
-                    Zum Fahrzeugmarkt
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-                </a>
+    <section id="hero" class="hero-bg min-h-[85vh] md:min-h-screen flex items-center relative">
+        <!-- Hero background photo + taillight ignition glow (parallax container) -->
+        <div class="hero-media" aria-hidden="true">
+            <div id="hero-parallax" class="hero-parallax">
+                <img src="kellen-riggin-XPEH2-JV_bk-unsplash.webp" alt="" class="hero-photo" width="1920" height="1080" fetchpriority="high" decoding="async">
+                <div class="taillight-glow"></div>
             </div>
         </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 relative z-10 w-full">
+            <div class="max-w-3xl">
+                <div class="gold-line hero-line-anim mb-6"></div>
+                <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight tracking-tight mb-6">
+                    <span class="hero-mask"><span class="hero-word-1">Autos,</span></span>
+                    <span class="hero-mask"><span class="hero-word-2">Reifen &amp; <span class="text-gold">KFZ-Teile</span></span></span>
+                </h1>
+                <p class="hero-sub-anim text-lg md:text-xl text-slate-300 mb-10 max-w-xl leading-relaxed font-light">
+                    Ihr vertrauensvoller Partner für Gebrauchtwagen, hochwertige Reifen, Felgen und KFZ-Ersatzteile in Kaltenberg.
+                </p>
+                <div class="hero-cta-anim">
+                    <a href="#fahrzeugmarkt" class="hero-cta-btn inline-flex items-center gap-2 bg-gold hover:bg-gold-dark text-slate-900 font-semibold px-8 py-4 rounded-lg text-sm uppercase tracking-wider">
+                        Zum Fahrzeugmarkt
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- Scroll for more indicator -->
+        <div class="absolute bottom-7 left-0 right-0 z-20 flex justify-center pointer-events-none">
+            <a href="#leistungen" aria-label="Weiter zu Unsere Leistungen" class="hero-scroll-wrap pointer-events-auto inline-flex flex-col items-center gap-1 px-4 py-2 rounded-full bg-slate-900/55 backdrop-blur-md border border-white/15 text-slate-200 hover:text-gold hover:border-gold/40 transition-colors">
+                <span class="text-[10px] font-semibold uppercase tracking-[0.22em]">Scroll for more</span>
+                <svg class="hero-scroll-arrow w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+            </a>
+        </div>
         <!-- Decorative element -->
-        <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-50 to-transparent z-10"></div>
+        <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-50 to-transparent z-10 pointer-events-none"></div>
     </section>
 
     <!-- Leistungen -->
@@ -535,6 +648,58 @@
             entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
         }, { threshold: 0.15 });
         document.querySelectorAll('.animate-on-scroll').forEach(el => obs.observe(el));
+
+        const heroEl = document.getElementById('hero');
+        const heroParallax = document.getElementById('hero-parallax');
+        const glowEl = document.querySelector('.taillight-glow');
+
+        // Taillight glow exact alignment across all viewport aspect ratios
+        function positionTaillightGlow() {
+            if (!heroParallax || !glowEl) return;
+            const cw = heroParallax.clientWidth;
+            const ch = heroParallax.clientHeight;
+            if (!cw || !ch) return;
+            const mobile = window.innerWidth < 768;
+            const scale = Math.max(cw / 1920, ch / 1080);
+            const rw = 1920 * scale;
+            const rh = 1080 * scale;
+            const offsetX = mobile ? (cw - rw) * 0.5 : (cw - rw);
+            const offsetY = (ch - rh) * (mobile ? 0.40 : 0.50);
+            glowEl.style.left = (offsetX + rw * 0.619).toFixed(1) + 'px';
+            glowEl.style.top = (offsetY + rh * 0.484).toFixed(1) + 'px';
+            glowEl.style.width = (rw * 0.28).toFixed(0) + 'px';
+            glowEl.style.height = (rh * 0.22).toFixed(0) + 'px';
+        }
+        positionTaillightGlow();
+        window.addEventListener('resize', positionTaillightGlow);
+
+        // Hero Desktop Mouse Parallax (60fps rAF, respects prefers-reduced-motion)
+        if (heroEl && heroParallax && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(pointer: fine) and (min-width: 768px)').matches) {
+            let targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = null;
+            const step = () => {
+                curX += (targetX - curX) * 0.08;
+                curY += (targetY - curY) * 0.08;
+                heroParallax.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+                if (Math.abs(targetX - curX) > 0.05 || Math.abs(targetY - curY) > 0.05) {
+                    rafId = requestAnimationFrame(step);
+                } else {
+                    rafId = null;
+                }
+            };
+            heroEl.addEventListener('mousemove', (e) => {
+                const r = heroEl.getBoundingClientRect();
+                const nx = (e.clientX - r.left) / r.width - 0.5;
+                const ny = (e.clientY - r.top) / r.height - 0.5;
+                targetX = -nx * 18;
+                targetY = -ny * 12;
+                if (!rafId) rafId = requestAnimationFrame(step);
+            });
+            heroEl.addEventListener('mouseleave', () => {
+                targetX = 0;
+                targetY = 0;
+                if (!rafId) rafId = requestAnimationFrame(step);
+            });
+        }
 
         // Modals (Busverleih & Reifen-Beratung)
         function setupModal(modalId, boxId, openId, closeId) {
