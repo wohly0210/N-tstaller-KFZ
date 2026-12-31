@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"MAN","slug":"man","models":[{"name":"TGE","generations":[{"name":"","years":"2017 – 2019","engines":[{"name":"2.0 TDI","fuel":"Diesel","kw":75,"ps":102,"stages":[{"stage":1,"ps":[102,150],"nm":[250,330]}]},{"name":"2.0 TDI","fuel":"Diesel","kw":103,"ps":140,"stages":[{"stage":1,"ps":[140,175],"nm":[340,400]}]},{"name":"2.0 TDI","fuel":"Diesel","kw":130,"ps":177,"stages":[{"stage":1,"ps":[177,210],"nm":[380,430]}]}]}]}]});
