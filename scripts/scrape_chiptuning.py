@@ -34,7 +34,9 @@ import json
 import os
 import re
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import requests
@@ -55,14 +57,23 @@ PRIORITY = [
     "jaguar", "lexus", "iveco", "ssangyong", "mg",
 ]
 
-session = requests.Session()
-session.headers.update({
+HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; NoetstallerPartnerSync/1.0; +https://notstaller.vercel.app/)",
     "Accept-Language": "de-AT,de;q=0.9",
-})
+}
 
-_last_request = 0.0
+_tls = threading.local()
+_stats_lock = threading.Lock()
 _stats = {"net": 0, "cache": 0}
+
+
+def get_session():
+    s = getattr(_tls, "session", None)
+    if s is None:
+        s = requests.Session()
+        s.headers.update(HEADERS)
+        _tls.session = s
+    return s
 
 
 def log(msg):
@@ -74,22 +85,25 @@ def cache_path(path):
 
 
 def fetch(path, delay, refresh=False):
-    """Seite laden (mit Cache + Crawl-delay). Liefert HTML oder None."""
-    global _last_request
+    """Seite laden (mit Cache + per-Worker Delay). Thread-safe."""
     cp = cache_path(path)
     if not refresh and os.path.exists(cp):
-        _stats["cache"] += 1
+        with _stats_lock:
+            _stats["cache"] += 1
         with open(cp, "r", encoding="utf-8") as f:
             return f.read()
 
+    sess = get_session()
     for attempt in range(4):
-        wait = delay - (time.time() - _last_request)
+        last_req = getattr(_tls, "last_request", 0.0)
+        wait = delay - (time.time() - last_req)
         if wait > 0:
             time.sleep(wait)
-        _last_request = time.time()
+        _tls.last_request = time.time()
         try:
-            r = session.get(BASE + path, timeout=45)
-            _stats["net"] += 1
+            r = sess.get(BASE + path, timeout=45)
+            with _stats_lock:
+                _stats["net"] += 1
             if r.status_code == 404:
                 log(f"  404: {path}")
                 return None
@@ -97,11 +111,13 @@ def fetch(path, delay, refresh=False):
             r.encoding = "utf-8"
             text = r.text
             os.makedirs(CACHE_DIR, exist_ok=True)
-            with open(cp, "w", encoding="utf-8") as f:
+            tmp = f"{cp}.{threading.get_ident()}.tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
                 f.write(text)
+            os.replace(tmp, cp)
             return text
         except requests.RequestException as e:
-            backoff = delay * (attempt + 2)
+            backoff = max(delay, 1.0) * (attempt + 2)
             log(f"  Fehler bei {path}: {e} -> neuer Versuch in {backoff:.0f}s")
             time.sleep(backoff)
     log(f"  Aufgegeben: {path}")
@@ -246,22 +262,44 @@ def get_brands(delay, refresh):
     return sorted(brands, key=order)
 
 
-def crawl_model(brand_name, model, get, build_only):
+def crawl_model(brand_name, model, get, build_only, workers=1):
     mpage = get(model["path"])
     if not mpage:
         return None, 1
+    gens = parse_generations(mpage)
+    if workers > 1 and not build_only and len(gens) > 1:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            gpages = list(ex.map(lambda g: get(g["path"]), gens))
+    else:
+        gpages = [get(g["path"]) for g in gens]
+
     m_out = {"name": model["name"], "generations": []}
     missing = 0
-    for gen in parse_generations(mpage):
-        gpage = get(gen["path"])
+    gen_entries = []
+    engine_paths = []
+    for gen, gpage in zip(gens, gpages):
         if not gpage:
             missing += 1
             continue
+        engines = parse_engines(gpage)
+        gen_entries.append((gen, engines))
+        for eng in engines:
+            if not (eng.get("dev") or not eng["path"] or eng["path"] == "#"):
+                engine_paths.append(eng["path"])
+
+    if workers > 1 and not build_only and len(engine_paths) > 1:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            epage_map = dict(zip(engine_paths, ex.map(get, engine_paths)))
+    else:
+        epage_map = {p: get(p) for p in engine_paths}
+
+    for gen, engines in gen_entries:
         g_out = {"name": gen["name"], "years": gen["years"], "engines": []}
-        for eng in parse_engines(gpage):
-            epage = None if (eng.get("dev") or not eng["path"] or eng["path"] == "#") else get(eng["path"])
+        for eng in engines:
+            skip = eng.get("dev") or not eng["path"] or eng["path"] == "#"
+            epage = None if skip else epage_map.get(eng["path"])
             stages = parse_stages(epage) if epage else []
-            if not epage and not eng.get("dev") and eng["path"] not in ("", "#"):
+            if not epage and not skip:
                 missing += 1
             e_out = {k: v for k, v in eng.items() if k != "path" and v not in (None, "", False)}
             if stages:
@@ -275,7 +313,7 @@ def crawl_model(brand_name, model, get, build_only):
     return (m_out if m_out["generations"] else None), missing
 
 
-def crawl_brand(brand, delay, refresh, build_only):
+def crawl_brand(brand, delay, refresh, build_only, workers=1):
     """Komplette Marke einlesen. build_only=True -> nur aus Cache (keine Requests)."""
     def get(path):
         if build_only:
@@ -292,7 +330,7 @@ def crawl_brand(brand, delay, refresh, build_only):
     result = {"name": brand["name"], "slug": brand["slug"], "models": []}
     missing = 0
     for model in parse_models(page):
-        m_out, m_missing = crawl_model(brand["name"], model, get, build_only)
+        m_out, m_missing = crawl_model(brand["name"], model, get, build_only, workers=workers)
         missing += m_missing
         if m_out:
             result["models"].append(m_out)
@@ -317,7 +355,7 @@ def load_existing_brands():
     return existing
 
 
-def run_incremental(brands, delay, refresh, max_minutes):
+def run_incremental(brands, delay, refresh, max_minutes, workers=1):
     """Prueft alle Marken auf neue Modelle und ergaenzt nur fehlende Modelle."""
     existing = load_existing_brands()
     results = dict(existing)
@@ -342,7 +380,7 @@ def run_incremental(brands, delay, refresh, max_minutes):
             if deadline and time.time() >= deadline:
                 log(f"Zeitlimit ({max_minutes} min) erreicht – speichere Zwischenstand.")
                 break
-            m_out, _ = crawl_model(b["name"], model, lambda p: fetch(p, delay, refresh), False)
+            m_out, _ = crawl_model(b["name"], model, lambda p: fetch(p, delay, refresh), False, workers=workers)
             if m_out:
                 cur_brand["models"].append(m_out)
                 changed = True
@@ -393,6 +431,7 @@ def main():
     ap.add_argument("--build-only", action="store_true", help="Keine Requests, nur Export aus Cache")
     ap.add_argument("--incremental", action="store_true", help="Nur neue Marken/Modelle gegen data/chiptuning/ pruefen und ergaenzen")
     ap.add_argument("--max-minutes", type=float, default=None, help="Maximale Laufzeit in Minuten (fuer CI/CD)")
+    ap.add_argument("--workers", type=int, default=1, help="Parallele Worker-Threads (z. B. 5)")
     args = ap.parse_args()
 
     brands = get_brands(args.delay, args.refresh) if not args.build_only else None
@@ -408,7 +447,7 @@ def main():
     log(f"{len(brands)} Marken: {', '.join(b['slug'] for b in brands)}")
 
     if args.incremental:
-        run_incremental(brands, args.delay, args.refresh, args.max_minutes)
+        run_incremental(brands, args.delay, args.refresh, args.max_minutes, workers=max(1, args.workers))
         log(f"Fertig. Requests: {_stats['net']}, aus Cache: {_stats['cache']}")
         return
 
@@ -423,7 +462,7 @@ def main():
     if not args.build_only:
         for i, b in enumerate(brands, 1):
             log(f"[{i}/{len(brands)}] {b['name']} ...")
-            r = crawl_brand(b, args.delay, args.refresh, build_only=False)
+            r = crawl_brand(b, args.delay, args.refresh, build_only=False, workers=max(1, args.workers))
             if r:
                 results[b["slug"]] = r
                 export(list(results.values()))

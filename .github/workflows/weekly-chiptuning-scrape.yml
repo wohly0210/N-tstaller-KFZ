@@ -27,7 +27,7 @@ jobs:
         run: pip install requests
 
       - name: 🔄 Check GP-Tuning for new models
-        run: python -u scripts/scrape_chiptuning.py --incremental --max-minutes 240
+        run: python -u scripts/scrape_chiptuning.py --incremental --workers 5 --delay 0.5 --max-minutes 240
 
       - name: 🚀 Commit & push changes
         if: always()
