@@ -121,7 +121,7 @@
                     Wählen Sie Marke, Modell, Baujahr und Motor – und sehen Sie sofort, wie viel PS und Drehmoment in Ihrem Fahrzeug stecken.
                 </p>
             </div>
-            <div class="mt-10 grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl">
+            <div class="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 max-w-5xl">
                 <div class="glass rounded-2xl p-4 sm:p-5">
                     <p id="stat-brands" class="text-2xl sm:text-3xl font-extrabold text-white">–</p>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">Marken</p>
@@ -133,6 +133,14 @@
                 <div class="glass rounded-2xl p-4 sm:p-5">
                     <p class="text-2xl sm:text-3xl font-extrabold text-gold">+30%</p>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">bis zu mehr Leistung*</p>
+                </div>
+                <div class="glass rounded-2xl p-4 sm:p-5">
+                    <p class="text-2xl sm:text-3xl font-extrabold text-gold">-10%</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">bis zu weniger Verbrauch*</p>
+                </div>
+                <div class="glass rounded-2xl p-4 sm:p-5 col-span-2 sm:col-span-1">
+                    <p class="text-2xl sm:text-3xl font-extrabold text-gold whitespace-nowrap">ab € 99</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Einstiegspreis*</p>
                 </div>
             </div>
         </div>
@@ -182,7 +190,7 @@
                     <div class="bg-white rounded-2xl p-7 border border-slate-100">
                         <div class="w-12 h-12 bg-gold/10 rounded-xl flex items-center justify-center mb-5"><svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg></div>
                         <h3 class="font-bold text-slate-900 mb-2">Faire Preise</h3>
-                        <p class="text-sm text-slate-500 leading-relaxed">Transparente Beratung und ein faires Angebot – direkt bei uns in Kaltenberg.</p>
+                        <p class="text-sm text-slate-500 leading-relaxed">Professionelle Optimierung ab € 99 – transparente Beratung und ein faires Angebot direkt bei uns in Kaltenberg.</p>
                     </div>
                     <div class="bg-white rounded-2xl p-7 border border-slate-100">
                         <div class="w-12 h-12 bg-gold/10 rounded-xl flex items-center justify-center mb-5"><svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></div>
@@ -196,7 +204,7 @@
                     </div>
                 </div>
                 <p class="text-xs text-slate-400 mt-8 leading-relaxed max-w-4xl">
-                    * Je nach Fahrzeug und Motor. Alle Angaben sind Richtwerte ohne Gewähr; die tatsächliche Leistung kann je nach Fahrzeugzustand, Toleranzen und Kraftstoff abweichen.
+                    * Je nach Fahrzeug und Motor. Alle Angaben sind Richtwerte ohne Gewähr; die tatsächliche Leistung sowie Verbrauchsersparnis und der finale Preis können je nach Fahrzeugzustand, Modell, Toleranzen und Kraftstoff abweichen.
                     Eine Leistungssteigerung hat Auswirkungen auf Betriebserlaubnis, Versicherungsschutz sowie Gewährleistungs- bzw. Garantieansprüche Ihres Fahrzeugs. Wir beraten Sie gerne persönlich.
                     <span id="data-updated"></span>
                 </p>
@@ -461,7 +469,7 @@
                 '<h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">' + esc(e.name) + ' <span class="text-slate-400 font-bold">' + (e.ps ? e.ps + ' PS' : '') + '</span></h3>' +
                 '<div class="flex flex-wrap gap-2 mt-3">' +
                 (e.fuel ? '<span class="text-xs font-semibold px-2.5 py-1 rounded-full ' + fuelStyle(e.fuel) + '">' + esc(e.fuel) + '</span>' : '') +
-                '<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Baujahr ' + esc(g.years) + '</span>' +
+                '<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">' + (g.years === 'Alle Baujahre' ? esc(g.years) : 'Baujahr ' + esc(g.years)) + '</span>' +
                 (e.kw ? '<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">' + e.kw + ' kW</span>' : '') +
                 (e.info ? '<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">' + esc(e.info) + '</span>' : '') +
                 '</div></div>' +

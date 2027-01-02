@@ -26,7 +26,7 @@ jobs:
       - name: 📦 Install dependencies
         run: pip install requests
 
-      - name: 🔄 Check GP-Tuning for new models
+      - name: 🔄 Sync GP-Tuning database
         run: python -u scripts/scrape_chiptuning.py --incremental --workers 5 --delay 0.5 --max-minutes 240
 
       - name: 🚀 Commit & push changes
@@ -36,14 +36,22 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/chiptuning/
           if git diff --staged --quiet; then
-            echo "ℹ️ Keine neuen Modelle auf gp-tuning.at gefunden"
+            echo "ℹ️ Keine Änderungen auf gp-tuning.at gefunden"
           else
             git commit -m "⚡ Auto-Update: Chiptuning-Datenbank aktualisiert ($(date +%d.%m.%Y))"
+            pushed=false
             for i in 1 2 3; do
-              git pull --rebase origin main && git push && break
+              if git pull --rebase origin main && git push; then
+                pushed=true
+                break
+              fi
               echo "⚠️ Push-Konflikt – neuer Versuch ($i/3)..."
               sleep 5
             done
+            if [ "$pushed" != "true" ]; then
+              echo "❌ Push nach 3 Versuchen fehlgeschlagen"
+              exit 1
+            fi
             echo "✅ Neue Chiptuning-Daten gepusht – Vercel deployt automatisch"
           fi
 

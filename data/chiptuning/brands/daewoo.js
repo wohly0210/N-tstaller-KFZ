@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Daewoo","slug":"daewoo","models":[{"name":"Tosca","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"2.0 VCDI","fuel":"Diesel","kw":110,"ps":150,"dev":true}]}]},{"name":"Winstorm","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"2.0 VCDI","fuel":"Diesel","kw":110,"ps":150,"dev":true}]}]}]});

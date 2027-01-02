@@ -169,20 +169,31 @@ def fmt_years(s):
 
 def parse_generations(page):
     sec = section(page, "baujahr-liste")
+    # Manche Modelle (z. B. Wiesmann, Rolls-Royce, BMW Z3) haben keine Baujahr-Ebene:
+    # dann steht view-fahrzeuge direkt in #baujahr-liste statt view-baujahre.
+    if "view-fahrzeuge" in sec and "view-baujahre" not in sec:
+        return []
     out = []
     for m in re.finditer(
         r'<a href="([^"]+)"[^>]*>\s*<span class="left">(.*?)</span>\s*<span class="right">(.*?)</span>',
         sec, re.S,
     ):
+        href = norm_href(m.group(1))
+        if href in ("#", ""):
+            continue
         name, years = clean(m.group(2)), clean(m.group(3))
         if not years:  # ohne Generationsname steht das Baujahr links
             name, years = "", name
-        out.append({"name": name, "years": fmt_years(years), "path": norm_href(m.group(1))})
+        out.append({"name": name, "years": fmt_years(years), "path": href})
     return out
 
 
 def parse_engines(page):
     sec = section(page, "fahrzeug-liste")
+    if not sec:
+        b_sec = section(page, "baujahr-liste")
+        if "view-fahrzeuge" in b_sec and "view-baujahre" not in b_sec:
+            sec = b_sec
     out = []
     # Gruppen nach Kraftstoff (<h5>Benzin</h5> ...)
     groups = re.split(r'<div class="group">', sec)
@@ -262,52 +273,123 @@ def get_brands(delay, refresh):
     return sorted(brands, key=order)
 
 
-def crawl_model(brand_name, model, get, build_only, workers=1):
+def _engine_key(eng):
+    return (
+        eng.get("name", ""),
+        eng.get("fuel", ""),
+        eng.get("ps"),
+        eng.get("kw"),
+        eng.get("info", ""),
+    )
+
+
+def _gen_key(gen):
+    return (gen.get("name", ""), gen.get("years", ""))
+
+
+def _map_get(get, paths, workers, executor=None):
+    if not paths:
+        return {}
+    unique = list(dict.fromkeys(paths))
+    if executor is not None and len(unique) > 1:
+        return dict(zip(unique, executor.map(get, unique)))
+    if workers > 1 and len(unique) > 1:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            return dict(zip(unique, ex.map(get, unique)))
+    return {p: get(p) for p in unique}
+
+
+def crawl_model(brand_name, model, get, build_only, workers=1, existing_model=None, executor=None):
     mpage = get(model["path"])
     if not mpage:
-        return None, 1
+        return existing_model, 1
+
     gens = parse_generations(mpage)
-    if workers > 1 and not build_only and len(gens) > 1:
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            gpages = list(ex.map(lambda g: get(g["path"]), gens))
-    else:
+    direct_engines = None
+    if not gens:
+        direct_engines = parse_engines(mpage)
+        if direct_engines:
+            gens = [{"name": "", "years": "Alle Baujahre", "path": None}]
+
+    if direct_engines is not None:
+        gpages = [None]
+    elif build_only:
         gpages = [get(g["path"]) for g in gens]
+    else:
+        gpage_map = _map_get(get, [g["path"] for g in gens if g.get("path")], workers, executor)
+        gpages = [gpage_map.get(g["path"]) for g in gens]
+
+    existing_gens = {}
+    if existing_model:
+        for eg in existing_model.get("generations", []):
+            existing_gens[_gen_key(eg)] = eg
 
     m_out = {"name": model["name"], "generations": []}
     missing = 0
     gen_entries = []
     engine_paths = []
+    fetched_new_engines = 0
+
     for gen, gpage in zip(gens, gpages):
-        if not gpage:
+        ex_gen = existing_gens.get(_gen_key(gen))
+        if direct_engines is not None:
+            engines = direct_engines
+        elif not gpage:
             missing += 1
+            if ex_gen:
+                gen_entries.append((gen, None, ex_gen))
             continue
-        engines = parse_engines(gpage)
-        gen_entries.append((gen, engines))
+        else:
+            engines = parse_engines(gpage)
+
+        ex_engs = {_engine_key(ee): ee for ee in (ex_gen.get("engines", []) if ex_gen else [])}
+        gen_entries.append((gen, engines, ex_gen))
         for eng in engines:
-            if not (eng.get("dev") or not eng["path"] or eng["path"] == "#"):
-                engine_paths.append(eng["path"])
+            skip = eng.get("dev") or not eng["path"] or eng["path"] == "#"
+            if skip:
+                continue
+            prev_e = ex_engs.get(_engine_key(eng))
+            if prev_e and not prev_e.get("dev") and prev_e.get("stages"):
+                continue
+            engine_paths.append(eng["path"])
 
-    if workers > 1 and not build_only and len(engine_paths) > 1:
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            epage_map = dict(zip(engine_paths, ex.map(get, engine_paths)))
-    else:
+    if build_only:
         epage_map = {p: get(p) for p in engine_paths}
+    else:
+        epage_map = _map_get(get, engine_paths, workers, executor)
 
-    for gen, engines in gen_entries:
+    for gen, engines, ex_gen in gen_entries:
+        if engines is None:
+            if ex_gen and ex_gen.get("engines"):
+                m_out["generations"].append(ex_gen)
+            continue
+        ex_engs = {_engine_key(ee): ee for ee in (ex_gen.get("engines", []) if ex_gen else [])}
         g_out = {"name": gen["name"], "years": gen["years"], "engines": []}
         for eng in engines:
             skip = eng.get("dev") or not eng["path"] or eng["path"] == "#"
-            epage = None if skip else epage_map.get(eng["path"])
-            stages = parse_stages(epage) if epage else []
-            if not epage and not skip:
-                missing += 1
+            prev_e = ex_engs.get(_engine_key(eng))
+            reused_stages = None
+            epage = None
+            if not skip:
+                if prev_e and not prev_e.get("dev") and prev_e.get("stages"):
+                    reused_stages = prev_e["stages"]
+                else:
+                    epage = epage_map.get(eng["path"])
+                    if epage:
+                        fetched_new_engines += 1
+                    else:
+                        missing += 1
+            stages = reused_stages if reused_stages is not None else (parse_stages(epage) if epage else [])
+            if not stages and not skip and prev_e and prev_e.get("stages"):
+                stages = prev_e["stages"]
             e_out = {k: v for k, v in eng.items() if k != "path" and v not in (None, "", False)}
             if stages:
                 e_out["stages"] = stages
             g_out["engines"].append(e_out)
         if g_out["engines"]:
             m_out["generations"].append(g_out)
-    if not build_only:
+
+    if not build_only and (existing_model is None or fetched_new_engines > 0 or m_out != existing_model):
         log(f"  {brand_name} {model['name']}: fertig "
             f"(Netz: {_stats['net']}, Cache: {_stats['cache']})")
     return (m_out if m_out["generations"] else None), missing
@@ -356,44 +438,91 @@ def load_existing_brands():
 
 
 def run_incremental(brands, delay, refresh, max_minutes, workers=1):
-    """Prueft alle Marken auf neue Modelle und ergaenzt nur fehlende Modelle."""
+    """Synchronisiert alle Marken, Modelle, Generationen und Motoren mit gp-tuning.at."""
     existing = load_existing_brands()
     results = dict(existing)
     changed = False
     deadline = time.time() + max_minutes * 60 if max_minutes else None
+    mem_cache = {}
+    mem_lock = threading.Lock()
 
-    for i, b in enumerate(brands, 1):
-        if deadline and time.time() >= deadline:
-            log(f"Zeitlimit ({max_minutes} min) erreicht – speichere Zwischenstand.")
-            break
-        log(f"[{i}/{len(brands)}] Pruefe {b['name']} ...")
-        page = fetch(f"/pkw/{b['slug']}", delay, refresh)
-        if not page:
-            continue
-        cur_brand = results.get(b["slug"]) or {"name": b["name"], "slug": b["slug"], "models": []}
-        known = {m["name"].lower() for m in cur_brand.get("models", [])}
-        new_models = [m for m in parse_models(page) if m["name"].lower() not in known]
-        if not new_models:
-            continue
-        log(f"  {len(new_models)} neue(s) Modell(e) fuer {b['name']}: {', '.join(m['name'] for m in new_models)}")
-        for model in new_models:
+    def get(p):
+        with mem_lock:
+            if p in mem_cache:
+                return mem_cache[p]
+        val = fetch(p, delay, refresh=True)
+        with mem_lock:
+            mem_cache[p] = val
+        return val
+
+    executor = ThreadPoolExecutor(max_workers=workers) if workers > 1 else None
+    try:
+        for i, b in enumerate(brands, 1):
             if deadline and time.time() >= deadline:
                 log(f"Zeitlimit ({max_minutes} min) erreicht – speichere Zwischenstand.")
                 break
-            m_out, _ = crawl_model(b["name"], model, lambda p: fetch(p, delay, refresh), False, workers=workers)
-            if m_out:
-                cur_brand["models"].append(m_out)
+            log(f"[{i}/{len(brands)}] Pruefe {b['name']} ...")
+            page = get(f"/pkw/{b['slug']}")
+            if not page:
+                continue
+            site_models = parse_models(page)
+            if not site_models:
+                continue
+
+            prev_brand = existing.get(b["slug"])
+            prev_models = {m["name"].lower(): m for m in (prev_brand.get("models", []) if prev_brand else [])}
+            new_names = [m["name"] for m in site_models if m["name"].lower() not in prev_models]
+            if new_names:
+                log(f"  {len(new_names)} neue(s) Modell(e) fuer {b['name']}: {', '.join(new_names)}")
+
+            # Modell- und Generationenseiten je Marke gebuendelt laden (persistente Worker + Keep-Alive)
+            mpages = _map_get(get, [m["path"] for m in site_models], workers, executor)
+            gen_paths = [
+                g["path"]
+                for m in site_models
+                for g in parse_generations(mpages.get(m["path"]) or "")
+                if g.get("path")
+            ]
+            _map_get(get, gen_paths, workers, executor)
+
+            merged_models = dict(prev_models)
+            site_keys = {m["name"].lower() for m in site_models}
+            timed_out = False
+            for model in site_models:
+                if deadline and time.time() >= deadline:
+                    log(f"Zeitlimit ({max_minutes} min) erreicht – speichere Zwischenstand.")
+                    timed_out = True
+                    break
+                key = model["name"].lower()
+                ex_m = prev_models.get(key)
+                m_out, _ = crawl_model(
+                    b["name"], model, get, False, workers=workers, existing_model=ex_m, executor=executor
+                )
+                if m_out:
+                    merged_models[key] = m_out
+                elif key in merged_models and ex_m is None:
+                    merged_models.pop(key, None)
+
+            if not timed_out:
+                merged_models = {k: v for k, v in merged_models.items() if k in site_keys}
+
+            updated_models = sorted(merged_models.values(), key=lambda m: m["name"].lower())
+            if not updated_models:
+                continue
+
+            cur_brand = {"name": b["name"], "slug": b["slug"], "models": updated_models}
+            if prev_brand is None or cur_brand != {"name": prev_brand["name"], "slug": prev_brand["slug"], "models": prev_brand.get("models", [])}:
+                results[b["slug"]] = cur_brand
                 changed = True
-        if cur_brand["models"]:
-            cur_brand["models"].sort(key=lambda m: m["name"].lower())
-            results[b["slug"]] = cur_brand
-            if changed:
                 export(list(results.values()))
+    finally:
+        if executor is not None:
+            executor.shutdown(wait=True)
 
     if changed:
         export(list(results.values()))
     else:
-        log("Keine neuen Modelle gefunden – Datenbank ist aktuell.")
+        log("Keine Aenderungen gefunden – Datenbank ist aktuell.")
 
 
 # ---------------------------------------------------------------- Export
@@ -434,7 +563,7 @@ def main():
     ap.add_argument("--workers", type=int, default=1, help="Parallele Worker-Threads (z. B. 5)")
     args = ap.parse_args()
 
-    brands = get_brands(args.delay, args.refresh) if not args.build_only else None
+    brands = get_brands(args.delay, args.refresh or args.incremental) if not args.build_only else None
     if args.build_only:
         cp = cache_path("/sites/default/files/search-autocomplete/search-marken.csv")
         if not os.path.exists(cp):

@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Rolls Royce","slug":"rolls-royce","models":[{"name":"Dawn","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"6.6 V12","fuel":"Benzin","kw":420,"ps":571,"stages":[{"stage":1,"ps":[571,680],"nm":[780,910]}]}]}]},{"name":"Wraith","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"6.6 V12","fuel":"Benzin","kw":466,"ps":633,"stages":[{"stage":1,"ps":[633,680],"nm":[795,910]}]}]}]}]});
