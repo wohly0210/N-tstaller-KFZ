@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Ljungbymaskin","slug":"ljungbymaskin","models":[{"name":"Wheel Loader","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"L18 - 7.4L - Tier5","fuel":"Diesel","kw":221,"ps":300,"stages":[{"stage":1,"ps":[300,330]},{"stage":2,"ps":[300,363]}]}]}]}]});

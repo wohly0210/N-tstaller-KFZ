@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Sennebogen","slug":"sennebogen","models":[{"name":"Material Handler","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"835 - 8.9L - Stage4 (direct connection to ECU required)","fuel":"Diesel","kw":221,"ps":300,"stages":[{"stage":1,"ps":[300,330]},{"stage":2,"ps":[300,363]}]}]}]}]});

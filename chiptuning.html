@@ -151,9 +151,13 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-100 overflow-hidden">
 
-                <!-- Stepper -->
-                <div class="border-b border-slate-100 px-4 sm:px-8 py-5">
+                <!-- Stepper + Kategorie-Auswahl -->
+                <div class="border-b border-slate-100 px-4 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <ol id="stepper" class="flex items-center gap-2 sm:gap-4 overflow-x-auto scroll-thin"></ol>
+                    <div id="cat-switch" role="tablist" aria-label="Fahrzeugkategorie" class="inline-flex self-start sm:self-auto bg-slate-100 p-1 rounded-xl flex-shrink-0">
+                        <button type="button" role="tab" data-cat="pkw" aria-selected="true" class="px-4 py-2 rounded-lg text-sm font-semibold transition bg-slate-900 text-gold shadow-sm">PKW</button>
+                        <button type="button" role="tab" data-cat="traktor" aria-selected="false" class="px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">Traktor</button>
+                    </div>
                 </div>
 
                 <!-- Toolbar: Breadcrumb + Suche -->
@@ -238,9 +242,17 @@
             { key: 'result', label: 'Ergebnis', title: 'Ihre Leistungsdaten', sub: 'Serie im Vergleich zur optimierten Software.', ph: '' }
         ];
 
-        var state = { brands: [], updated: '', brandData: {}, brand: null, model: null, gen: null, engine: null, stage: 0, query: '' };
+        var state = {
+            cat: 'pkw',
+            brandsByCat: { pkw: [], traktor: [] },
+            updatedByCat: { pkw: '', traktor: '' },
+            brandData: { pkw: {}, traktor: {} },
+            brand: null, model: null, gen: null, engine: null, stage: 0, query: ''
+        };
         var $ = function (id) { return document.getElementById(id); };
         var view = $('view'), search = $('search');
+        function currentBrands() { return state.brandsByCat[state.cat] || []; }
+        function catBase(cat) { return DATA_BASE + (cat === 'traktor' ? 'traktor/' : ''); }
 
         // ------------------------------------------------------------ Helpers
         function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -272,8 +284,17 @@
 
         // ------------------------------------------------------------ Data
         var pending = {};
-        window.CT_SET_BRANDS = function (d) { state.brands = d.brands || []; state.updated = d.updated || ''; };
+        function scriptCategory() {
+            var s = document.currentScript;
+            return (s && s.src && s.src.indexOf('/traktor/') !== -1) ? 'traktor' : 'pkw';
+        }
+        window.CT_SET_BRANDS = function (d) {
+            var cat = scriptCategory();
+            state.brandsByCat[cat] = d.brands || [];
+            state.updatedByCat[cat] = d.updated || '';
+        };
         window.CT_BRAND_LOADED = function (d) {
+            var cat = scriptCategory();
             d.models.forEach(function (m) {
                 m.generations.forEach(function (g) {
                     var keys = uniqueKeys(g.engines, function (e) { return slug(e.name + '-' + (e.ps || '') + 'ps'); });
@@ -284,20 +305,23 @@
             });
             var mk = uniqueKeys(d.models, function (m) { return slug(m.name); });
             d.models.forEach(function (m, i) { m._k = mk[i]; });
-            state.brandData[d.slug] = d;
-            if (pending[d.slug]) { pending[d.slug](d); delete pending[d.slug]; }
+            state.brandData[cat][d.slug] = d;
+            var pk = cat + ':' + d.slug;
+            if (pending[pk]) { pending[pk](d); delete pending[pk]; }
         };
-        function getBrand(slugName) {
-            if (state.brandData[slugName]) return Promise.resolve(state.brandData[slugName]);
+        function getBrand(cat, slugName) {
+            if (state.brandData[cat][slugName]) return Promise.resolve(state.brandData[cat][slugName]);
             return new Promise(function (res, rej) {
-                pending[slugName] = res;
-                loadScript(DATA_BASE + 'brands/' + slugName + '.js?v=' + encodeURIComponent(state.updated)).catch(rej);
+                pending[cat + ':' + slugName] = res;
+                var upd = state.updatedByCat[cat] || '';
+                loadScript(catBase(cat) + 'brands/' + slugName + '.js?v=' + encodeURIComponent(upd)).catch(rej);
             });
         }
 
-        // ------------------------------------------------------------ Routing (#marke/modell/baujahr/motor)
+        // ------------------------------------------------------------ Routing (#[traktor/]marke/modell/baujahr/motor)
         function setHash() {
             var p = [];
+            if (state.cat === 'traktor') p.push('traktor');
             if (state.brand) p.push(state.brand.slug);
             if (state.model) p.push(state.model._k);
             if (state.gen) p.push(state.gen._k);
@@ -307,11 +331,14 @@
         }
         function applyHash() {
             var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+            state.cat = 'pkw';
+            if (parts[0] === 'traktor') { state.cat = 'traktor'; parts = parts.slice(1); }
             state.brand = state.model = state.gen = state.engine = null; state.stage = 0;
             if (!parts.length) return Promise.resolve();
-            var b = state.brands.filter(function (x) { return x.slug === parts[0]; })[0];
+            var cat = state.cat;
+            var b = currentBrands().filter(function (x) { return x.slug === parts[0]; })[0];
             if (!b) return Promise.resolve();
-            return getBrand(b.slug).then(function (d) {
+            return getBrand(cat, b.slug).then(function (d) {
                 state.brand = d;
                 state.model = parts[1] ? d.models.filter(function (m) { return m._k === parts[1]; })[0] || null : null;
                 state.gen = state.model && parts[2] ? state.model.generations.filter(function (g) { return g._k === parts[2]; })[0] || null : null;
@@ -369,13 +396,16 @@
         }
 
         function renderBrands() {
-            var q = state.query;
-            var list = state.brands.filter(function (b) { return matches(b.name, q); });
-            if (!state.brands.length) return view.innerHTML = empty('Die Tuning-Datenbank wird gerade aktualisiert. Bitte kontaktieren Sie uns direkt.');
+            var q = state.query, brands = currentBrands();
+            var list = brands.filter(function (b) { return matches(b.name, q); });
+            if (!brands.length) return view.innerHTML = empty('Die Tuning-Datenbank wird gerade aktualisiert. Bitte kontaktieren Sie uns direkt.');
             if (!list.length) return view.innerHTML = empty('Keine Marke gefunden.');
             view.innerHTML = '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 fade-in">' + list.map(function (b) {
+                var abbr = esc(b.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase());
                 return '<button type="button" data-brand="' + esc(b.slug) + '" class="tile text-left bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3">' +
-                    '<span class="w-11 h-11 flex-shrink-0 rounded-xl bg-slate-900 text-gold font-extrabold text-sm flex items-center justify-center">' + esc(b.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase()) + '</span>' +
+                    '<span class="w-11 h-11 flex-shrink-0 rounded-xl bg-slate-50 border border-slate-100 p-1.5 flex items-center justify-center overflow-hidden">' +
+                    '<img src="assets/brands/' + esc(b.slug) + '.png" alt="' + esc(b.name) + ' Logo" loading="lazy" decoding="async" class="w-full h-full object-contain" onerror="this.parentNode.className=\'w-11 h-11 flex-shrink-0 rounded-xl bg-slate-900 text-gold font-extrabold text-sm flex items-center justify-center\';this.parentNode.textContent=\'' + abbr + '\';">' +
+                    '</span>' +
                     '<span class="min-w-0"><span class="block font-semibold text-slate-900 truncate">' + esc(b.name) + '</span>' +
                     '<span class="block text-xs text-slate-400">' + fmt(b.models) + ' Modelle</span></span></button>';
             }).join('') + '</div>';
@@ -448,9 +478,10 @@
             var st = stages[state.stage];
             var vehicle = b.name + ' ' + m.name + ' ' + (g.name ? g.name + ' ' : '') + '(' + g.years + ') ' + e.name + ' ' + (e.ps ? e.ps + ' PS' : '');
             var stageLabel = st ? 'Stufe ' + st.stage : 'Chiptuning';
+            var catLabel = state.cat === 'traktor' ? 'Traktor / Landmaschine' : 'PKW';
             var msg = e.dev
-                ? 'Hallo, ich interessiere mich für Chiptuning für mein Fahrzeug: ' + vehicle + ' (aktuell als "In Entwicklung" gelistet). Bitte informieren Sie mich, sobald die Software verfügbar ist.'
-                : 'Hallo, ich interessiere mich für Chiptuning (' + stageLabel + ') für mein Fahrzeug: ' + vehicle +
+                ? 'Hallo, ich interessiere mich für Chiptuning (' + catLabel + ') für mein Fahrzeug: ' + vehicle + ' (aktuell als "In Entwicklung" gelistet). Bitte informieren Sie mich, sobald die Software verfügbar ist.'
+                : 'Hallo, ich interessiere mich für Chiptuning (' + catLabel + ', ' + stageLabel + ') für mein Fahrzeug: ' + vehicle +
                 (st && st.ps ? ' – ' + st.ps[0] + ' → ' + st.ps[1] + ' PS' : '') + '. Bitte um ein Angebot bzw. einen Termin.';
 
             var tabs = stages.length > 1 ? '<div class="inline-flex bg-slate-100 rounded-xl p-1 mb-6">' + stages.map(function (s, i) {
@@ -491,11 +522,27 @@
             }); });
         }
 
+        function renderCatSwitch() {
+            Array.prototype.forEach.call($('cat-switch').querySelectorAll('[data-cat]'), function (btn) {
+                var active = btn.getAttribute('data-cat') === state.cat;
+                btn.setAttribute('aria-selected', String(active));
+                btn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition ' +
+                    (active ? 'bg-slate-900 text-gold shadow-sm' : 'text-slate-600 hover:text-slate-900');
+            });
+            var brands = currentBrands();
+            var engines = brands.reduce(function (a, b) { return a + (b.engines || 0); }, 0);
+            $('stat-brands').textContent = brands.length ? fmt(brands.length) : '–';
+            $('stat-engines').textContent = engines ? fmt(engines) : '–';
+            var upd = state.updatedByCat[state.cat];
+            $('data-updated').textContent = upd ? 'Datenstand: ' + new Date(upd).toLocaleDateString('de-AT') + '.' : '';
+        }
+
         function render(scroll) {
             var i = stepIndex(), s = STEPS[i];
-            renderStepper(); renderCrumbs();
+            renderCatSwitch(); renderStepper(); renderCrumbs();
             $('step-title').textContent = s.title;
-            $('step-sub').textContent = i === 1 ? state.brand.name + ' – ' + s.sub : i === 2 ? state.brand.name + ' ' + state.model.name + ' – ' + s.sub : i === 3 ? state.brand.name + ' ' + state.model.name + ' ' + (state.gen.name || state.gen.years) + ' – ' + s.sub : s.sub;
+            var step0Sub = state.cat === 'traktor' ? 'Wählen Sie die Traktor- oder Landmaschinenmarke.' : s.sub;
+            $('step-sub').textContent = i === 0 ? step0Sub : i === 1 ? state.brand.name + ' – ' + s.sub : i === 2 ? state.brand.name + ' ' + state.model.name + ' – ' + s.sub : i === 3 ? state.brand.name + ' ' + state.model.name + ' ' + (state.gen.name || state.gen.years) + ' – ' + s.sub : s.sub;
             $('search-wrap').style.display = i === 4 ? 'none' : '';
             search.placeholder = s.ph;
             [renderBrands, renderModels, renderGens, renderEngines, renderResult][i]();
@@ -508,11 +555,18 @@
         }
 
         // ------------------------------------------------------------ Events
+        $('cat-switch').addEventListener('click', function (ev) {
+            var btn = ev.target.closest('[data-cat]'); if (!btn) return;
+            var nextCat = btn.getAttribute('data-cat');
+            if (nextCat === state.cat) return;
+            state.cat = nextCat;
+            go(0);
+        });
         view.addEventListener('click', function (ev) {
             var t = ev.target.closest('button'); if (!t) return;
             if (t.hasAttribute('data-brand')) {
                 var sl = t.getAttribute('data-brand'); loading();
-                getBrand(sl).then(function (d) { state.brand = d; state.query = ''; search.value = ''; render(true); })
+                getBrand(state.cat, sl).then(function (d) { state.brand = d; state.query = ''; search.value = ''; render(true); })
                     .catch(function () { view.innerHTML = empty('Daten für diese Marke konnten nicht geladen werden.'); });
             } else if (t.hasAttribute('data-model')) {
                 state.model = state.brand.models.filter(function (m) { return m._k === t.getAttribute('data-model'); })[0];
@@ -550,11 +604,11 @@
 
         // ------------------------------------------------------------ Init
         loading();
-        loadScript(DATA_BASE + 'brands.js?v=' + Date.now().toString().slice(0, -5)).catch(function () {}).then(function () {
-            var engines = state.brands.reduce(function (a, b) { return a + (b.engines || 0); }, 0);
-            $('stat-brands').textContent = state.brands.length ? fmt(state.brands.length) : '–';
-            $('stat-engines').textContent = engines ? fmt(engines) : '–';
-            if (state.updated) $('data-updated').textContent = 'Datenstand: ' + new Date(state.updated).toLocaleDateString('de-AT') + '.';
+        var cacheBust = Date.now().toString().slice(0, -5);
+        Promise.all([
+            loadScript(DATA_BASE + 'brands.js?v=' + cacheBust).catch(function () {}),
+            loadScript(DATA_BASE + 'traktor/brands.js?v=' + cacheBust).catch(function () {})
+        ]).then(function () {
             return applyHash();
         }).then(function () { render(false); });
     })();

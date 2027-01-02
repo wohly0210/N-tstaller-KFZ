@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Linde","slug":"linde","models":[{"name":"Forklift","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"H70D - 4.1L - Tier4F","fuel":"Diesel","kw":63,"ps":85,"stages":[{"stage":1,"ps":[85,100]},{"stage":2,"ps":[85,110]}]},{"name":"H80D - 4.1L - Tier4F","fuel":"Diesel","kw":85,"ps":116,"stages":[{"stage":1,"ps":[116,131]},{"stage":2,"ps":[116,144]}]}]}]}]});

@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"LS","slug":"ls","models":[{"name":"XP","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"8084 (bench)","fuel":"Diesel","kw":63,"ps":84,"stages":[{"stage":1,"ps":[84,96]}]},{"name":"8101 - 3.4L (bench)","fuel":"Diesel","kw":75,"ps":101,"stages":[{"stage":1,"ps":[101,115],"nm":[0,0]}]}]}]}]});

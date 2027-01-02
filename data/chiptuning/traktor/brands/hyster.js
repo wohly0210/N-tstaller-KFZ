@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Hyster","slug":"hyster","models":[{"name":"Forklift","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"H135-155FT - 3.8L - Tier4F","fuel":"Diesel","kw":80,"ps":107,"stages":[{"stage":1,"ps":[107,118]}]},{"name":"S120FT - 3.8L - Tier4i","fuel":"Diesel","kw":55,"ps":74,"stages":[{"stage":1,"ps":[74,82]},{"stage":2,"ps":[74,90]}]}]}]}]});

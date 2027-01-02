@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Wirtgen","slug":"wirtgen","models":[{"name":"Milling Machine","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"W100H - 6.1L - Tier3","fuel":"Diesel","kw":153,"ps":208,"stages":[{"stage":1,"ps":[208,228]},{"stage":2,"ps":[208,251]}]},{"name":"W130H - 6.1L - Tier3","fuel":"Diesel","kw":155,"ps":211,"stages":[{"stage":1,"ps":[211,231]},{"stage":2,"ps":[211,254]}]}]}]}]});

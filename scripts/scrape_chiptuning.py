@@ -49,13 +49,30 @@ OUT_BRANDS_DIR = os.path.join(OUT_DIR, "brands")
 
 # Reihenfolge: in Oesterreich haeufige Marken zuerst, damit die wichtigsten
 # Daten moeglichst frueh verfuegbar sind. Alle uebrigen folgen alphabetisch.
-PRIORITY = [
-    "volkswagen", "audi", "bmw", "mercedes", "skoda", "seat", "cupra", "opel",
-    "ford", "renault", "peugeot", "toyota", "hyundai", "kia", "fiat", "citroen",
-    "dacia", "mazda", "volvo", "nissan", "porsche", "mini", "land-rover",
-    "suzuki", "mitsubishi", "jeep", "alfa-romeo", "honda", "subaru", "ds",
-    "jaguar", "lexus", "iveco", "ssangyong", "mg",
-]
+CATEGORIES = {
+    "pkw": {
+        "label": "PKW",
+        "prefix": "/pkw",
+        "out_dir": OUT_DIR,
+        "priority": [
+            "volkswagen", "audi", "bmw", "mercedes", "skoda", "seat", "cupra", "opel",
+            "ford", "renault", "peugeot", "toyota", "hyundai", "kia", "fiat", "citroen",
+            "dacia", "mazda", "volvo", "nissan", "porsche", "mini", "land-rover",
+            "suzuki", "mitsubishi", "jeep", "alfa-romeo", "honda", "subaru", "ds",
+            "jaguar", "lexus", "iveco", "ssangyong", "mg",
+        ],
+    },
+    "traktor": {
+        "label": "Traktor",
+        "prefix": "/traktor",
+        "out_dir": os.path.join(OUT_DIR, "traktor"),
+        "priority": [
+            "fendt", "john-deere", "steyr", "case", "new-holland", "claas",
+            "deutz", "massey-ferguson", "valtra", "lindner", "same", "lamborghini",
+            "landini", "kubota", "jcb", "caterpillar", "manitou",
+        ],
+    },
+}
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; NoetstallerPartnerSync/1.0; +https://notstaller.vercel.app/)",
@@ -252,23 +269,27 @@ def parse_stages(page):
 
 # ---------------------------------------------------------------- Crawl
 
-def get_brands(delay, refresh):
+def get_brands(delay, refresh, category="pkw"):
+    cfg = CATEGORIES[category]
+    prefix = cfg["prefix"]
+    prio = cfg["priority"]
     csv_text = fetch("/sites/default/files/search-autocomplete/search-marken.csv", delay, refresh)
     brands = []
+    pat = re.compile(r'"([^"]+)";"' + re.escape(prefix) + r'/([^"]+)"')
     for line in (csv_text or "").splitlines():
-        m = re.match(r'"([^"]+)";"/pkw/([^"]+)"', line.strip())
+        m = pat.match(line.strip())
         if m:
             brands.append({"name": m.group(1).strip(), "slug": m.group(2).strip()})
     if not brands:  # Fallback: Uebersichtsseite
-        page = fetch("/pkw", delay, refresh) or ""
+        page = fetch(prefix, delay, refresh) or ""
         seen = set()
-        for m in re.finditer(r'href="/pkw/([a-z0-9\-]+)"[^>]*>(.*?)</a>', page, re.S):
+        for m in re.finditer(r'href="' + re.escape(prefix) + r'/([a-z0-9\-]+)"[^>]*>(.*?)</a>', page, re.S):
             if m.group(1) not in seen:
                 seen.add(m.group(1))
                 brands.append({"slug": m.group(1), "name": clean(m.group(2)) or m.group(1).title()})
 
     def order(b):
-        return (PRIORITY.index(b["slug"]) if b["slug"] in PRIORITY else len(PRIORITY), b["name"].lower())
+        return (prio.index(b["slug"]) if b["slug"] in prio else len(prio), b["name"].lower())
 
     return sorted(brands, key=order)
 
@@ -395,8 +416,10 @@ def crawl_model(brand_name, model, get, build_only, workers=1, existing_model=No
     return (m_out if m_out["generations"] else None), missing
 
 
-def crawl_brand(brand, delay, refresh, build_only, workers=1):
+def crawl_brand(brand, delay, refresh, build_only, workers=1, category="pkw"):
     """Komplette Marke einlesen. build_only=True -> nur aus Cache (keine Requests)."""
+    prefix = CATEGORIES[category]["prefix"]
+
     def get(path):
         if build_only:
             cp = cache_path(path)
@@ -406,7 +429,7 @@ def crawl_brand(brand, delay, refresh, build_only, workers=1):
                 return f.read()
         return fetch(path, delay, refresh)
 
-    page = get(f"/pkw/{brand['slug']}")
+    page = get(f"{prefix}/{brand['slug']}")
     if not page:
         return None
     result = {"name": brand["name"], "slug": brand["slug"], "models": []}
@@ -420,15 +443,16 @@ def crawl_brand(brand, delay, refresh, build_only, workers=1):
     return result
 
 
-def load_existing_brands():
-    """Bereits exportierte Marken aus data/chiptuning/brands/*.js einlesen."""
+def load_existing_brands(category="pkw"):
+    """Bereits exportierte Marken aus data/chiptuning/[traktor/]brands/*.js einlesen."""
+    brands_dir = os.path.join(CATEGORIES[category]["out_dir"], "brands")
     existing = {}
-    if not os.path.isdir(OUT_BRANDS_DIR):
+    if not os.path.isdir(brands_dir):
         return existing
-    for fn in sorted(os.listdir(OUT_BRANDS_DIR)):
+    for fn in sorted(os.listdir(brands_dir)):
         if not fn.endswith(".js"):
             continue
-        with open(os.path.join(OUT_BRANDS_DIR, fn), "r", encoding="utf-8") as f:
+        with open(os.path.join(brands_dir, fn), "r", encoding="utf-8") as f:
             txt = f.read()
         m = re.search(r"window\.CT_BRAND_LOADED&&window\.CT_BRAND_LOADED\((\{.*\})\);", txt, re.S)
         if m:
@@ -437,12 +461,15 @@ def load_existing_brands():
     return existing
 
 
-def run_incremental(brands, delay, refresh, max_minutes, workers=1):
+def run_incremental(brands, delay, refresh, max_minutes, workers=1, category="pkw", deadline=None):
     """Synchronisiert alle Marken, Modelle, Generationen und Motoren mit gp-tuning.at."""
-    existing = load_existing_brands()
+    cfg = CATEGORIES[category]
+    prefix = cfg["prefix"]
+    existing = load_existing_brands(category)
     results = dict(existing)
     changed = False
-    deadline = time.time() + max_minutes * 60 if max_minutes else None
+    if deadline is None and max_minutes:
+        deadline = time.time() + max_minutes * 60
     mem_cache = {}
     mem_lock = threading.Lock()
 
@@ -461,8 +488,8 @@ def run_incremental(brands, delay, refresh, max_minutes, workers=1):
             if deadline and time.time() >= deadline:
                 log(f"Zeitlimit ({max_minutes} min) erreicht – speichere Zwischenstand.")
                 break
-            log(f"[{i}/{len(brands)}] Pruefe {b['name']} ...")
-            page = get(f"/pkw/{b['slug']}")
+            log(f"[{cfg['label']} {i}/{len(brands)}] Pruefe {b['name']} ...")
+            page = get(f"{prefix}/{b['slug']}")
             if not page:
                 continue
             site_models = parse_models(page)
@@ -514,15 +541,15 @@ def run_incremental(brands, delay, refresh, max_minutes, workers=1):
             if prev_brand is None or cur_brand != {"name": prev_brand["name"], "slug": prev_brand["slug"], "models": prev_brand.get("models", [])}:
                 results[b["slug"]] = cur_brand
                 changed = True
-                export(list(results.values()))
+                export(list(results.values()), category=category)
     finally:
         if executor is not None:
             executor.shutdown(wait=True)
 
     if changed:
-        export(list(results.values()))
+        export(list(results.values()), category=category)
     else:
-        log("Keine Aenderungen gefunden – Datenbank ist aktuell.")
+        log(f"[{cfg['label']}] Keine Aenderungen gefunden – Datenbank ist aktuell.")
 
 
 # ---------------------------------------------------------------- Export
@@ -534,69 +561,76 @@ def write_js(path, var_expr, data):
         f.write(f"/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */\n{var_expr}({payload});\n")
 
 
-def export(brand_results):
+def export(brand_results, category="pkw"):
+    out_dir = CATEGORIES[category]["out_dir"]
+    brands_dir = os.path.join(out_dir, "brands")
     index = []
     for b in brand_results:
         engines = sum(len(g["engines"]) for m in b["models"] for g in m["generations"])
         if engines == 0:
             continue
-        write_js(os.path.join(OUT_BRANDS_DIR, f"{b['slug']}.js"),
-                 f"window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED", b)
+        write_js(os.path.join(brands_dir, f"{b['slug']}.js"),
+                 "window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED", b)
         index.append({"slug": b["slug"], "name": b["name"], "models": len(b["models"]), "engines": engines})
     index.sort(key=lambda x: x["name"].lower())
-    write_js(os.path.join(OUT_DIR, "brands.js"), "window.CT_SET_BRANDS&&window.CT_SET_BRANDS", {
+    write_js(os.path.join(out_dir, "brands.js"), "window.CT_SET_BRANDS&&window.CT_SET_BRANDS", {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "source": "GP-Tuning (Partnerdaten)",
         "brands": index,
     })
-    log(f"Export: {len(index)} Marken, {sum(i['engines'] for i in index)} Motoren -> {OUT_DIR}")
+    log(f"Export [{CATEGORIES[category]['label']}]: {len(index)} Marken, {sum(i['engines'] for i in index)} Motoren -> {out_dir}")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--category", nargs="+", choices=["pkw", "traktor", "all"], default=["all"],
+                    help="Kategorie(n): pkw, traktor oder all (Standard: all)")
     ap.add_argument("--brands", nargs="*", help="Nur diese Marken-Slugs (z. B. audi bmw)")
     ap.add_argument("--delay", type=float, default=10.0, help="Sekunden zwischen Requests (robots.txt: 10)")
     ap.add_argument("--refresh", action="store_true", help="Cache ignorieren und alles neu laden")
     ap.add_argument("--build-only", action="store_true", help="Keine Requests, nur Export aus Cache")
-    ap.add_argument("--incremental", action="store_true", help="Nur neue Marken/Modelle gegen data/chiptuning/ pruefen und ergaenzen")
+    ap.add_argument("--incremental", action="store_true", help="Nur neue/geaenderte Daten gegen data/chiptuning/ pruefen und ergaenzen")
     ap.add_argument("--max-minutes", type=float, default=None, help="Maximale Laufzeit in Minuten (fuer CI/CD)")
     ap.add_argument("--workers", type=int, default=1, help="Parallele Worker-Threads (z. B. 5)")
     args = ap.parse_args()
 
-    brands = get_brands(args.delay, args.refresh or args.incremental) if not args.build_only else None
+    cats = ["pkw", "traktor"] if "all" in args.category else list(dict.fromkeys(args.category))
     if args.build_only:
         cp = cache_path("/sites/default/files/search-autocomplete/search-marken.csv")
         if not os.path.exists(cp):
             sys.exit("Kein Cache vorhanden - zuerst ohne --build-only ausfuehren.")
-        brands = get_brands(args.delay, False)
 
-    if args.brands:
-        wanted = set(args.brands)
-        brands = [b for b in brands if b["slug"] in wanted]
-    log(f"{len(brands)} Marken: {', '.join(b['slug'] for b in brands)}")
+    deadline = time.time() + args.max_minutes * 60 if args.max_minutes else None
+    for cat in cats:
+        brands = get_brands(args.delay, (args.refresh or args.incremental) and not args.build_only, category=cat)
+        if args.brands:
+            wanted = set(args.brands)
+            brands = [b for b in brands if b["slug"] in wanted]
+        log(f"[{CATEGORIES[cat]['label']}] {len(brands)} Marken: {', '.join(b['slug'] for b in brands)}")
+        if not brands:
+            continue
 
-    if args.incremental:
-        run_incremental(brands, args.delay, args.refresh, args.max_minutes, workers=max(1, args.workers))
-        log(f"Fertig. Requests: {_stats['net']}, aus Cache: {_stats['cache']}")
-        return
+        if args.incremental:
+            run_incremental(brands, args.delay, args.refresh, args.max_minutes,
+                            workers=max(1, args.workers), category=cat, deadline=deadline)
+            continue
 
-    results = {}
-    # bereits vorhandene (gecachte) Marken sofort exportieren, damit die Seite
-    # auch waehrend eines laufenden Crawls alle fertigen Marken anzeigt
-    for b in get_brands(args.delay, False):
-        r = crawl_brand(b, args.delay, False, build_only=True)
-        if r and r["models"]:
-            results[b["slug"]] = r
-
-    if not args.build_only:
-        for i, b in enumerate(brands, 1):
-            log(f"[{i}/{len(brands)}] {b['name']} ...")
-            r = crawl_brand(b, args.delay, args.refresh, build_only=False, workers=max(1, args.workers))
-            if r:
+        results = {}
+        for b in get_brands(args.delay, False, category=cat):
+            r = crawl_brand(b, args.delay, False, build_only=True, category=cat)
+            if r and r["models"]:
                 results[b["slug"]] = r
-                export(list(results.values()))
 
-    export(list(results.values()))
+        if not args.build_only:
+            for i, b in enumerate(brands, 1):
+                log(f"[{CATEGORIES[cat]['label']} {i}/{len(brands)}] {b['name']} ...")
+                r = crawl_brand(b, args.delay, args.refresh, build_only=False, workers=max(1, args.workers), category=cat)
+                if r:
+                    results[b["slug"]] = r
+                    export(list(results.values()), category=cat)
+
+        export(list(results.values()), category=cat)
+
     log(f"Fertig. Requests: {_stats['net']}, aus Cache: {_stats['cache']}")
 
 

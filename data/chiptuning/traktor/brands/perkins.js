@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Perkins","slug":"perkins","models":[{"name":"engine","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"854F - 3.4L (bench)","fuel":"Diesel","kw":55,"ps":74,"stages":[{"stage":1,"ps":[74,85]},{"stage":2,"ps":[74,98]}]},{"name":"854F - 3.4L (bench)","fuel":"Diesel","kw":70,"ps":94,"stages":[{"stage":1,"ps":[94,105]}]}]}]}]});

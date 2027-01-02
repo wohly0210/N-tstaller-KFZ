@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Mecalac","slug":"mecalac","models":[{"name":"Excavator","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"10MCR - TCD 3.6L - Tier4F","fuel":"Diesel","kw":55,"ps":74,"info":"Deutz TCD3.6","stages":[{"stage":1,"ps":[74,87]},{"stage":2,"ps":[74,100]}]},{"name":"6MCR - TD 2.9L - Tier4F","fuel":"Diesel","kw":55,"ps":74,"info":"Deutz TD2.9","stages":[{"stage":1,"ps":[74,80]},{"stage":2,"ps":[74,87]}]}]}]}]});

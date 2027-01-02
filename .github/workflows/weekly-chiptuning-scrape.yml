@@ -26,8 +26,8 @@ jobs:
       - name: 📦 Install dependencies
         run: pip install requests
 
-      - name: 🔄 Sync GP-Tuning database
-        run: python -u scripts/scrape_chiptuning.py --incremental --workers 5 --delay 0.5 --max-minutes 240
+      - name: 🔄 Sync GP-Tuning database (PKW & Traktor)
+        run: python -u scripts/scrape_chiptuning.py --category all --incremental --workers 5 --delay 0.5 --max-minutes 240
 
       - name: 🚀 Commit & push changes
         if: always()

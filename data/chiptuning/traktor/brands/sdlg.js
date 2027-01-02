@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"SDLG","slug":"sdlg","models":[{"name":"Wheel Loader","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"LG938L - TCD 6.1L - Tier4i","fuel":"Diesel","kw":120,"ps":161,"stages":[{"stage":1,"ps":[161,179]},{"stage":2,"ps":[161,193]}]},{"name":"LG948L - TCD 6.1L - Tier4i","fuel":"Diesel","kw":129,"ps":173,"stages":[{"stage":1,"ps":[173,193]}]}]}]}]});

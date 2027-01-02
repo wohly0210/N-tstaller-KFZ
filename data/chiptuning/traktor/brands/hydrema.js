@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Hydrema","slug":"hydrema","models":[{"name":"Dump Truck","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"922D - 6.7L - 922D6.7L260","fuel":"Diesel","kw":191,"ps":260,"stages":[{"stage":1,"ps":[260,286]},{"stage":2,"ps":[260,315]}]}]}]}]});

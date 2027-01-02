@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Dieci","slug":"dieci","models":[{"name":"Telehandler","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"Agri Plus 40.7 - 4.5L - Tier4","fuel":"Diesel","kw":93,"ps":125,"stages":[{"stage":1,"ps":[125,139]}]},{"name":"P 100.97","fuel":"Diesel","kw":127,"ps":170,"stages":[{"stage":1,"ps":[170,188]}]}]}]}]});

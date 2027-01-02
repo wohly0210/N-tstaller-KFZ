@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Ditch Witch","slug":"ditch-witch","models":[{"name":"Skid Steer Loader","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"SK1050 - 1.6L (bench)","fuel":"Diesel","kw":28,"ps":37,"stages":[{"stage":1,"ps":[37,43]}]},{"name":"SK1550 - 1.6L (bench)","fuel":"Diesel","kw":33,"ps":43,"stages":[{"stage":1,"ps":[43,49]}]}]}]}]});

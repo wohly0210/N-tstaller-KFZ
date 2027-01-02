@@ -1,0 +1,2 @@
+/* Automatisch erzeugt von scripts/scrape_chiptuning.py - nicht manuell bearbeiten */
+window.CT_BRAND_LOADED&&window.CT_BRAND_LOADED({"name":"Kverneland","slug":"kverneland","models":[{"name":"Sprayer","generations":[{"name":"","years":"Alle Baujahre","engines":[{"name":"IXDrive4180 - Tier4","fuel":"Diesel","kw":121,"ps":165,"stages":[{"stage":1,"ps":[165,180]},{"stage":2,"ps":[165,198]}]}]}]}]});
